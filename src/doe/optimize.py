@@ -34,7 +34,7 @@ def predict(fitted: Fitted, coded: pd.DataFrame) -> pd.DataFrame:
     assert fitted.logit is not None
     out = pd.DataFrame(index=coded.index)
     out["p_G"] = fitted.logit.predict_proba(X)[:, 1]
-    out["w_mu"], out["w_sd"] = fitted.rsm["w_mean"].predict_dist(X)
+    out["w_mu"], out["w_psd"] = fitted.rsm["w_mean"].predict_dist(X)  # predictive SD, not the part SD
     out["ls_mu"], out["ls_sd"] = fitted.rsm["ln_s"].predict_dist(X)
     out["s_pred"] = np.exp(out["ls_mu"])
     out["e_mu"] = fitted.rsm["energy_clean"].predict(X)
@@ -44,14 +44,14 @@ def predict(fitted: Fitted, coded: pd.DataFrame) -> pd.DataFrame:
             m, s = fitted.gp_w.predict_dist(X[start : start + 20000])
             mu.append(m)
             sd.append(s)
-        out["w_mu_gp"], out["w_sd_gp"] = np.concatenate(mu), np.concatenate(sd)
+        out["w_mu_gp"], out["w_psd_gp"] = np.concatenate(mu), np.concatenate(sd)
     return out
 
 
 def gp_view(pred: pd.DataFrame) -> pd.DataFrame:
     """Same predictions with the GP weight model in place of the RSM weight model."""
     view = pred.copy()
-    view["w_mu"], view["w_sd"] = pred["w_mu_gp"], pred["w_sd_gp"]
+    view["w_mu"], view["w_psd"] = pred["w_mu_gp"], pred["w_psd_gp"]
     return view
 
 
@@ -78,7 +78,7 @@ def in_window(pred: pd.DataFrame, s_max: float) -> pd.Series:
 def p_conform(pred: pd.DataFrame, s_max: float) -> pd.Series:
     """P(G) x P(|W - T| <= delta) x P(ln s <= ln s_max), independence assumed (plan 4.3)."""
     lo, hi = config.TARGET_WEIGHT - config.DELTA, config.TARGET_WEIGHT + config.DELTA
-    p_w = norm.cdf((hi - pred["w_mu"]) / pred["w_sd"]) - norm.cdf((lo - pred["w_mu"]) / pred["w_sd"])
+    p_w = norm.cdf((hi - pred["w_mu"]) / pred["w_psd"]) - norm.cdf((lo - pred["w_mu"]) / pred["w_psd"])
     p_s = norm.cdf((np.log(s_max) - pred["ls_mu"]) / pred["ls_sd"])
     return pd.Series(pred["p_G"].to_numpy() * p_w * p_s, index=pred.index)
 

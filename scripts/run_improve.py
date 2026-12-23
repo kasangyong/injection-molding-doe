@@ -65,11 +65,11 @@ out["gp"] = {
     "prob_window_points": int((pconf_gp >= config.P_CONF_MIN).sum()),
 }
 bg = res.loc[des_gp["D"].idxmax()]
-out["gp"]["optimum"] = {k: float(bg[k]) for k in [*config.FACTORS, "p_G", "w_mu_gp", "w_sd_gp", "w_mu", "s_pred",  # type: ignore[index]
+out["gp"]["optimum"] = {k: float(bg[k]) for k in [*config.FACTORS, "p_G", "w_mu_gp", "w_psd_gp", "w_mu", "s_pred",  # type: ignore[index]
                                                   "e_mu", "D_gp", "p_conf_gp"]}
 
 best = res.loc[des["D"].idxmax()]
-out["optimum"] = {k: float(best[k]) for k in [*config.FACTORS, "p_G", "w_mu", "w_sd", "s_pred", "e_mu", "D", "d_G",
+out["optimum"] = {k: float(best[k]) for k in [*config.FACTORS, "p_G", "w_mu", "w_psd", "s_pred", "e_mu", "D", "d_G",
                                                "d_w", "d_s", "d_E", "p_conf"]}
 out["optimum"]["in_window"] = bool(best["window"])  # type: ignore[index]
 out["optimum"]["cycle_time"] = float(config.CYCLE_CONST + best["tinj"] + best["th"])  # type: ignore[index]
@@ -128,6 +128,14 @@ for f in config.FACTORS:
     ranges[f] = {"min": float(vals.min()), "max": float(vals.max()),
                  "share_by_value": {f"{v:g}": float(s) for v, s in res.groupby(f)["window"].mean().items()}}
 out["window_ranges"] = ranges
+out["window_energy"] = {"min": float(res.loc[win, "e_mu"].min()), "p05": float(res.loc[win, "e_mu"].quantile(0.05)),
+                        "p95": float(res.loc[win, "e_mu"].quantile(0.95)), "max": float(res.loc[win, "e_mu"].max())}
+# expected number of validation batches inside the window, from the analysis batches only (review finding)
+ana_pred = optimize.predict(fitted, design.code(df))
+ana_in = optimize.in_window(ana_pred, bounds.s_max)
+out["analysis_batches_in_window"] = {"n": int(ana_in.sum()), "share": float(ana_in.mean()),
+                                     "expected_in_232_by_batch_share": float(ana_in.mean() * 232),
+                                     "expected_in_232_by_grid_share": float(win.mean() * 232)}
 
 # capability at the optimum (predicted): predictive weight SD = parameter + between-batch residual
 s_within = float(best["s_pred"])
@@ -217,9 +225,12 @@ cv = pd.read_csv(config.TABLES / "analyze_cv_regression.csv").set_index("respons
 oof_w = np.load(config.TABLES / "analyze_oof_rsm_w_mean.npy")
 q90 = models.conformal_quantile(np.abs(oof_w - gw["w_mean"].to_numpy()), 0.10)
 commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=config.ROOT).stdout.strip()
+dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "scripts"], capture_output=True, text=True,
+                       cwd=config.ROOT).stdout.strip()
 criteria = {
     "written": "2026-12-23",
     "analysis_commit": commit,
+    "analysis_code_clean_at_commit": not dirty,
     "note": "Fixed before any validation batch (769-1000) is opened. run_validate.py runs once against this file.",
     "exposure": "Rows 998-1000 were printed once during file inspection (all G, weight means 5.29-5.99 g). "
                 "Not used for any analysis choice.",
