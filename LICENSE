@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The dataset (data/raw/Dataset.csv, not included in this repository) is
-licensed CC BY 4.0 by its authors: Pérez-González, J., Sánchez-Calleja, I.,
-Fernandez-Gorgojo, A., Ferrero-Guillén, R., Martínez-Gutiérrez, A., &
-Díez-González, J. (2026). https://doi.org/10.5281/zenodo.20309380
