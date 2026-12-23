@@ -28,7 +28,7 @@ RANGES: dict[str, tuple[float, float]] = {
     "Bp": (15.0, 30.0),
     "th": (4.0, 6.0),
 }
-# expected levels of the structured design (HANDOFF 2.6)
+# expected levels of the structured design (record description: ranges and steps)
 LEVELS: dict[str, list[float]] = {
     "Tinj": [180, 200, 220, 240],
     "tinj": [0.5, 1.0, 1.5, 2.0],
