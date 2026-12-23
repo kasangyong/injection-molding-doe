@@ -77,8 +77,9 @@ axes[1].set_ylabel("이동 범위 (g)")
 axes[1].set_xlabel("배치 번호 (실행 순서인지 알 수 없음)")
 axes[1].set_title(f"MR 관리도: UCL {ucl_mr:.3f} g", fontsize=10)
 fig.tight_layout()
-plotting.headline(fig, f"무게 모형 잔차: 3σ 밖 {len(ooc)}개, 한쪽으로 9개 연속 {runs9}회",
-                  f"분석 G 배치 {len(resid)}개, 축소 RSM 잔차를 배치 번호 순으로. 배치 번호는 인자 순서로 정렬돼 있어 조건 차이가 섞인다")
+plotting.headline(fig, f"3σ 밖 {len(ooc)}개는 드리프트가 아니라 모형이 놓친 조건 효과다",
+                  f"축소 RSM 잔차, 분석 G 배치 {len(resid)}개를 배치 번호 순으로. 이웃 배치 차이로 본 σ {sigma:.3f} g, "
+                  f"전체 잔차 SD {resid.std(ddof=1):.3f} g. 이웃 배치는 무게 효과가 없는 Bp·th만 다르다")
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "control_imr_residuals.png")
 
