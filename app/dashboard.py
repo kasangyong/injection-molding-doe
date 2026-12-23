@@ -22,6 +22,7 @@ import pandas as pd  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 from plotly.subplots import make_subplots  # noqa: E402
+from scipy import stats  # noqa: E402
 
 from doe import config, design, fit, io, optimize, spc  # noqa: E402
 
@@ -268,6 +269,80 @@ def page_overview() -> None:
             st.markdown("\n".join(f"- {pg}" for pg in pages))
 
 
+def bounds() -> optimize.Bounds:
+    return optimize.Bounds(**summary("reports/tables/improve_summary.json")["bounds"])
+
+
+OPT_ROWS = [  # (column in the prediction or desirability frame, row label, number format)
+    ("D", "종합 만족도 D", ".3f"),
+    ("p_G", "성형 가능성 P(G)", ".3f"),
+    ("w_mu", "무게 (g)", ".3f"),
+    ("s_pred", "배치 안 SD (g)", ".4f"),
+    ("e_mu", "에너지 (Wh)", ".1f"),
+]
+D_OF = {"p_G": "d_G", "w_mu": "d_w", "s_pred": "d_s", "e_mu": "d_E"}
+
+
+def optimizer_plot(fitted: fit.Fitted, cond: dict[str, float], shift: float) -> None:
+    """Minitab response-optimizer layout: one row per response (composite D on top), one column per factor."""
+    b = bounds()
+    now = predict_natural(fitted, pd.DataFrame([cond]), shift)
+    now = pd.concat([now, optimize.desirability(now, b)], axis=1).iloc[0]
+    fig = make_subplots(rows=len(OPT_ROWS), cols=len(config.FACTORS), shared_xaxes="columns", shared_yaxes="rows",
+                        horizontal_spacing=0.022, vertical_spacing=0.025,
+                        column_titles=[f"<b>{f}</b> ({config.UNITS[f]})<br>[{cond[f]:g}]" for f in config.FACTORS])  # fmt: skip
+    swing: dict[str, float] = {}
+    for j, f in enumerate(config.FACTORS):
+        xs = np.linspace(*config.RANGES[f], 41)
+        frame = pd.DataFrame([cond] * len(xs))
+        frame[f] = xs
+        pr = predict_natural(fitted, frame, shift)
+        pr = pd.concat([pr, optimize.desirability(pr, b)], axis=1)
+        swing[f] = float(np.ptp(pr["D"].to_numpy()))
+        for i, (key, name, fmt) in enumerate(OPT_ROWS):
+            r, c = i + 1, j + 1
+            if key == "w_mu":
+                fig.add_hrect(y0=LSL, y1=USL, fillcolor="#e9e9e9", line_width=0, layer="below", row=r, col=c)
+                fig.add_trace(go.Scatter(x=xs, y=pr["w_mu_gp"], name="무게 GP (보조)", legendgroup="gp",
+                                         showlegend=(j == 0), line={"color": ORANGE, "width": 1.5, "dash": "dot"},
+                                         hovertemplate=f"{f} %{{x:.3g}}<br>GP %{{y:.3f}} g<extra></extra>"),
+                              row=r, col=c)  # fmt: skip
+            fig.add_trace(go.Scatter(x=xs, y=pr[key], name=name, showlegend=False,
+                                     line={"color": INK if key == "D" else BLUE, "width": 2},
+                                     hovertemplate=f"{f} %{{x:.3g}}<br>{name} %{{y:{fmt}}}<extra></extra>"),
+                          row=r, col=c)  # fmt: skip
+            fig.add_hline(y=float(now[key]), line={"color": INK2, "width": 1, "dash": "dash"}, row=r, col=c)
+            fig.add_vline(x=cond[f], line={"color": INK, "width": 1.5}, row=r, col=c)
+    for i, (key, name, fmt) in enumerate(OPT_ROWS):
+        tail = f"y = {format(float(now[key]), fmt)}" + (f"<br>d = {float(now[D_OF[key]]):.3f}" if key in D_OF else "")
+        dom = fig.layout[f"yaxis{i * len(config.FACTORS) + 1}"].domain
+        fig.add_annotation(text=f"<b>{name}</b><br>{tail}", xref="paper", yref="paper", x=-0.055,
+                           y=(dom[0] + dom[1]) / 2, xanchor="right", yanchor="middle", align="right",
+                           showarrow=False, font={"size": 12, "color": INK})  # fmt: skip
+    fig.update_yaxes(range=[0, 1.02], row=1)
+    fig.update_yaxes(range=[0, 1.02], row=2)
+    style(fig, height=900)
+    fig.update_layout(margin={"l": 190, "t": 70, "b": 30}, legend={"y": 1.06, "x": 1, "xanchor": "right"})
+    fig.update_xaxes(showticklabels=True, row=len(OPT_ROWS), tickfont={"size": 10})
+    fig.update_annotations(font={"size": 12, "color": INK})
+    big = [f for f in config.FACTORS if swing[f] >= 0.9 * max(swing.values()) and swing[f] > 0.01]
+    flat = [f for f in config.FACTORS if swing[f] < 0.1 * max(swing.values())]
+    chart_head("반응 최적화 도구 (최적화 도표)",
+               f"현재 설정의 종합 만족도 D = {float(now['D']):.3f}. "
+               + (f"D를 크게 바꾸는 인자는 {', '.join(big)}" + (f", 거의 바꾸지 않는 인자는 {', '.join(flat)}" if flat else "")
+                  if big else "한 인자만 바꿔서는 D가 0에서 벗어나지 않습니다"))  # fmt: skip
+    st.plotly_chart(fig, width="stretch")
+    how_to_read(
+        "- Minitab 반응 최적화 도구의 최적화 도표와 같은 배치입니다. 열은 인자, 행은 반응이고 맨 위 행이 종합 만족도 D입니다.\n"
+        "- 검은 세로선이 현재 설정값(열 제목의 [ ] 안 숫자. Minitab은 빨간 선이지만 이 화면은 빨강을 이상 상태에만 씁니다), 회색 가로 점선이 그 설정에서의 예측값입니다. "
+        "왼쪽 행 제목의 y는 예측값, d는 그 반응의 만족도(0~1)입니다.\n"
+        "- 각 칸은 그 인자만 설계 범위 끝에서 끝까지 움직이고 나머지는 고정한 예측입니다. 곡선이 가파른 인자가 손잡이입니다.\n"
+        "- 만족도 기준: P(G)는 0.5→0.95, 무게는 목표에서 ±0.05 g 안(회색 띠), 배치 안 SD와 에너지는 작을수록 좋음. "
+        "D는 네 만족도의 기하평균이라 하나라도 0이면 D도 0입니다.\n"
+        "- 무게 행의 주황 점선은 GP(보조) 모형입니다. RSM과 크게 다르면 그 구간의 무게 예측은 불확실합니다."
+    )
+
+
 def page_simulator() -> None:
     st.title("조건 시뮬레이터")
     cond, shift = condition_sidebar()
@@ -318,46 +393,7 @@ def page_simulator() -> None:
             "무게 공차는 맞히지 못했습니다. 실제 무게는 시작 보정 계산기로 맞추세요."
         )
 
-    head = st.container()
-    resp = st.radio("프로파일러 반응", ["무게 (g)", "성형 가능성 P(G)", "에너지 (Wh)"], horizontal=True)
-    swing: dict[str, float] = {}
-    fig = make_subplots(rows=2, cols=3, subplot_titles=[label(f) for f in config.FACTORS],
-                        shared_yaxes=True, horizontal_spacing=0.04, vertical_spacing=0.16)  # fmt: skip
-    for i, f in enumerate(config.FACTORS):
-        lo, hi = config.RANGES[f]
-        xs = np.linspace(lo, hi, 41)
-        frame = pd.DataFrame([cond] * len(xs))
-        frame[f] = xs
-        pr = predict_natural(fitted, frame, shift)
-        r, col = i // 3 + 1, i % 3 + 1
-        series = (
-            [("RSM", pr["w_mu"], BLUE), ("GP (보조)", pr["w_mu_gp"], ORANGE)] if resp.startswith("무게")
-            else [("P(G)", pr["p_G"], BLUE)] if resp.startswith("성형") else [("에너지", pr["e_mu"], BLUE)]
-        )  # fmt: skip
-        swing[f] = float(np.ptp(np.asarray(series[0][1], dtype=float)))
-        for name, ys, color in series:
-            fig.add_trace(go.Scatter(x=xs, y=ys, name=name, line={"color": color, "width": 2},
-                                     legendgroup=name, showlegend=(i == 0 and len(series) > 1),
-                                     hovertemplate=f"{f} %{{x:.3g}}<br>{name} %{{y:.3f}}<extra></extra>"),
-                          row=r, col=col)  # fmt: skip
-        fig.add_vline(x=cond[f], line={"color": INK2, "width": 1, "dash": "dash"}, row=r, col=col)
-        if resp.startswith("무게"):
-            fig.add_hrect(y0=LSL, y1=USL, fillcolor="#efefef", opacity=0.8, line_width=0, layer="below",
-                          row=r, col=col)  # fmt: skip
-    style(fig, height=540)
-    fig.update_layout(margin={"t": 80}, legend={"y": 1.1})
-    top = max(swing, key=lambda k: swing[k])
-    name, unit = {"무게 (g)": ("무게를", " g"), "성형 가능성 P(G)": ("P(G)를", ""), "에너지 (Wh)": ("에너지를", " Wh")}[resp]
-    chart_head("예측 프로파일러: 한 인자씩 움직였을 때",
-               f"현재 설정에서 {name} 가장 크게 바꾸는 인자는 {config.LABEL_KO[top]} {top} "
-               f"(범위 끝에서 끝까지 {swing[top]:.3g}{unit} 변화)", target=head)  # fmt: skip
-    st.plotly_chart(fig, width="stretch")
-    how_to_read(
-        "- 칸 하나가 인자 하나입니다. 그 인자만 설계 범위 끝에서 끝까지 움직이고, 나머지 인자는 왼쪽 설정값에 고정한 예측입니다.\n"
-        "- 세로 점선이 현재 설정값입니다. 점선 근처에서 곡선이 가파르면 그 인자가 조금만 흔들려도 결과가 크게 바뀝니다.\n"
-        "- 무게를 고르면 회색 띠가 공차(목표 ±0.05 g)이고, RSM(주 모형)과 GP(보조) 두 곡선이 나옵니다. 두 곡선이 크게 다르면 그 구간의 예측은 불확실합니다.\n"
-        "- 이 화면은 Minitab 반응 최적화 도구의 프로파일과 같은 방식입니다."
-    )
+    optimizer_plot(fitted, cond, shift)
 
 
 def page_window() -> None:
@@ -369,8 +405,10 @@ def page_window() -> None:
     others = [f for f in config.FACTORS if f != fx]
     fy = c[1].selectbox("세로축", others, index=others.index("Tinj"), format_func=label)
     model = c[2].radio("무게 모형", ["RSM", "GP (보조)"], horizontal=True)
+    view = st.radio("보기", ["겹친 등고선도", "무게 색 지도"], horizontal=True,
+                    help="겹친 등고선도는 Minitab 형식(흰 영역 = 운전 창). 무게 색 지도는 목표 대비 무게를 색으로 보여 줍니다.")  # fmt: skip
 
-    n = 61
+    n = 101
     xs = np.linspace(*config.RANGES[fx], n)
     ys = np.linspace(*config.RANGES[fy], n)
     gx, gy = np.meshgrid(xs, ys)
@@ -384,38 +422,62 @@ def page_window() -> None:
     win = optimize.in_window(pred, fitted.s_max).to_numpy().reshape(n, n)
     hover = np.dstack([pred["w_mu"].to_numpy().reshape(n, n), pg, np.where(win, "안", "밖")])
 
+    sd = pred["s_pred"].to_numpy().reshape(n, n)
+    tip = (f"{fx} %{{x:.3g}}<br>{fy} %{{y:.3g}}<br>무게 %{{customdata[0]:.3f}} g"
+           "<br>P(G) %{customdata[1]:.2f}<br>운전 창 %{customdata[2]}<extra></extra>")  # fmt: skip
+
+    def line(z: np.ndarray, level: float, name: str, color: str, dash: str, legend: bool) -> go.Contour:
+        return go.Contour(x=xs, y=ys, z=z, contours={"start": level, "end": level, "size": 1, "coloring": "none"},
+                          line={"color": color, "width": 2.2, "dash": dash}, showscale=False, hoverinfo="skip",
+                          name=name, legendgroup=name, showlegend=legend)  # fmt: skip
+
     fig = go.Figure()
-    fig.add_trace(go.Heatmap(
-        x=xs, y=ys, z=dev, zmin=-0.15, zmax=0.15, colorscale=DIVERGING, customdata=hover,
-        colorbar={"title": {"text": "목표 대비<br>무게 (g)", "font": {"color": INK2}}, "tickfont": {"color": INK2}},
-        hovertemplate=f"{fx} %{{x:.3g}}<br>{fy} %{{y:.3g}}<br>무게 %{{customdata[0]:.3f}} g"
-        "<br>P(G) %{customdata[1]:.2f}<br>운전 창 %{customdata[2]}<extra></extra>",
-    ))  # fmt: skip
-    for level, name in [(-D, "−0.05 g"), (D, "+0.05 g")]:
-        fig.add_trace(go.Contour(x=xs, y=ys, z=dev, contours={"start": level, "end": level, "size": 1,
-                                 "coloring": "none", "showlabels": True, "labelfont": {"color": INK}},
-                                 line={"color": INK, "width": 2}, showscale=False, hoverinfo="skip", name=name,
-                                 showlegend=False))  # fmt: skip
-    fig.add_trace(go.Contour(x=xs, y=ys, z=pg, contours={"start": 0.9, "end": 0.9, "size": 1, "coloring": "none",
-                             "showlabels": True, "labelfont": {"color": INK}},
-                             line={"color": INK, "width": 2, "dash": "dash"}, showscale=False, hoverinfo="skip",
-                             name="P(G) = 0.9", showlegend=True))  # fmt: skip
+    if view == "겹친 등고선도":
+        fig.add_trace(go.Heatmap(x=xs, y=ys, z=win.astype(float), zmin=0, zmax=1, showscale=False, customdata=hover,
+                                 colorscale=[[0, "#d9dbde"], [1, "#ffffff"]], hovertemplate=tip))  # fmt: skip
+        def crosses(z: np.ndarray, level: float) -> bool:
+            return bool(z.min() < level < z.max())
+
+        wt = f"무게 {LSL:.3f} ~ {USL:.3f} g"
+        fig.add_trace(line(dev, -D, wt, BLUE, "solid", crosses(dev, -D) or crosses(dev, D)))
+        fig.add_trace(line(dev, D, wt, BLUE, "solid", False))
+        fig.add_trace(line(pg, 0.9, "P(G) = 0.9", ORANGE, "dash", crosses(pg, 0.9)))
+        fig.add_trace(line(sd, fitted.s_max, f"배치 안 SD = {fitted.s_max:.4f} g", INK2, "dot",
+                           crosses(sd, fitted.s_max)))  # fmt: skip
+    else:
+        fig.add_trace(go.Heatmap(
+            x=xs, y=ys, z=dev, zmin=-0.15, zmax=0.15, colorscale=DIVERGING, customdata=hover,
+            colorbar={"title": {"text": "목표 대비<br>무게 (g)", "font": {"color": INK2}}, "tickfont": {"color": INK2}},
+            hovertemplate=tip,
+        ))  # fmt: skip
+        fig.add_trace(line(dev, -D, "무게 공차 경계", INK, "solid", True))
+        fig.add_trace(line(dev, D, "무게 공차 경계", INK, "solid", False))
+        fig.add_trace(line(pg, 0.9, "P(G) = 0.9", INK, "dash", True))
     fig.add_trace(go.Scatter(x=[cond[fx]], y=[cond[fy]], mode="markers", name="현재 설정",
                              marker={"symbol": "x", "size": 12, "color": INK, "line": {"width": 2, "color": "white"}},
                              hovertemplate="현재 설정<extra></extra>"))  # fmt: skip
     style(fig, height=560)
     fig.update_xaxes(title_text=label(fx))
     fig.update_yaxes(title_text=label(fy))
-    chart_head(f"운전 창 지도: {fx} × {fy}", f"이 단면에서 운전 창 안에 드는 조건은 {win.mean():.0%}입니다")
+    name = "겹친 등고선도" if view == "겹친 등고선도" else "무게 색 지도"
+    chart_head(f"{name}: {fx} × {fy}", f"이 단면에서 운전 창 안에 드는 조건은 {win.mean():.0%}입니다")
     st.plotly_chart(fig, width="stretch")
-    how_to_read(
-        "- 두 인자만 움직이고, 표시하지 않은 인자는 왼쪽 설정값에 고정한 예측 지도입니다(Minitab의 겹친 등고선도와 같은 용도).\n"
-        "- 색은 목표 대비 예측 무게입니다. 회색에 가까울수록 목표에 가깝고, 파랑·빨강으로 갈수록 가볍거나 무겁습니다.\n"
-        "- 실선 두 개 사이가 무게 공차(목표 ±0.05 g) 안입니다. 점선은 P(G) = 0.9 경계이고, 성형이 잘 되는 쪽이 P(G) ≥ 0.9입니다.\n"
-        "- 운전 창은 이 두 조건에 예측 산포 ≤ 상한까지 세 조건을 모두 만족하는 곳입니다. 산포 경계는 지도에 그리지 않았으니, 칸에 마우스를 올려 ‘운전 창 안/밖’을 확인하세요.\n"
-        "- 점선이 보이지 않으면 이 단면 전체가 P(G) 0.9 이상(또는 미만)이라는 뜻입니다.\n"
-        "- × 표시가 현재 설정입니다. 지도의 칸에 마우스를 올리면 예측 무게, P(G), 운전 창 여부가 나옵니다."
-    )
+    if view == "겹친 등고선도":
+        how_to_read(
+            "- Minitab 겹친 등고선도와 같은 형식입니다. 두 인자만 움직이고, 나머지 인자는 왼쪽 설정값에 고정한 예측입니다.\n"
+            "- **흰 영역이 운전 창**입니다. 세 조건(P(G) ≥ 0.9, 예측 무게가 공차 안, 예측 배치 안 SD ≤ 상한)을 모두 만족하는 곳이고, 회색은 하나라도 어긋나는 곳입니다.\n"
+            "- 선은 각 조건의 경계입니다. 파란 실선 두 개 사이가 무게 공차 안, 주황 파선은 P(G) = 0.9, 회색 점선은 배치 안 SD 상한입니다.\n"
+            "- 어떤 선이 보이지 않으면 이 단면 전체가 그 경계의 한쪽에 있다는 뜻입니다.\n"
+            "- × 표시가 현재 설정입니다. 칸에 마우스를 올리면 예측 무게, P(G), 운전 창 여부가 나옵니다."
+        )
+    else:
+        how_to_read(
+            "- 두 인자만 움직이고, 나머지 인자는 왼쪽 설정값에 고정한 예측 지도입니다.\n"
+            "- 색은 목표 대비 예측 무게입니다. 회색에 가까울수록 목표에 가깝고, 파랑·빨강으로 갈수록 가볍거나 무겁습니다.\n"
+            "- 실선 두 개 사이가 무게 공차(목표 ±0.05 g) 안입니다. 파선은 P(G) = 0.9 경계입니다.\n"
+            "- 배치 안 SD 경계는 이 지도에 그리지 않았습니다. 운전 창 전체는 ‘겹친 등고선도’ 보기에서 확인하세요.\n"
+            "- × 표시가 현재 설정입니다."
+        )
     banner("info", "무게 경계선은 참고용", f"{window_check()}. 경계선은 성형 가능성 판단에는 믿을 만하지만, 무게는 시작 보정 계산기로 맞추세요.")
 
 
@@ -423,22 +485,28 @@ def page_effects() -> None:
     st.title("요인 효과")
     resp = st.radio("반응", list(fit.RESPONSES), format_func=lambda r: fit.RESPONSES[r], horizontal=True)
     anova = table(f"analyze_anova_{resp}.csv").rename(columns={"Unnamed: 0": "항"})
-    terms = anova[anova["항"] != "Residual"].sort_values("partial_eta2")
+    eff = table(f"analyze_rsm_full_effects_{resp}.csv").rename(columns={"Unnamed: 0": "항"}).sort_values("abs_t")
+    full = summary("reports/tables/analyze_summary.json")[f"rsm_{resp}"]["full"]
+    tcrit = float(stats.t.ppf(0.975, full["n"] - full["terms"] - 1))
+    sig = eff["abs_t"] > tcrit
     fig = go.Figure(go.Bar(
-        x=terms["partial_eta2"], y=terms["항"], orientation="h", marker={"color": BLUE},
-        customdata=np.c_[terms["F"], terms["p_holm"]],
-        hovertemplate="%{y}<br>편 η² %{x:.3f}<br>F %{customdata[0]:.1f}<br>p(Holm) %{customdata[1]:.2g}<extra></extra>",
+        x=eff["abs_t"], y=eff["항"], orientation="h", marker={"color": np.where(sig, BLUE, "#c9c9c9")},
+        customdata=np.c_[eff["coef"], eff["p"]],
+        hovertemplate="%{y}<br>|t| %{x:.2f}<br>계수 %{customdata[0]:+.4f}<br>p %{customdata[1]:.2g}<extra></extra>",
     ))  # fmt: skip
-    style(fig, height=max(320, 22 * len(terms)))
-    fig.update_xaxes(title_text="편 η²", range=[0, 1])
-    big = terms.iloc[::-1].head(3)
-    chart_head(f"효과 크기 차트 (편 η²): {fit.RESPONSES[resp]}",
-               "가장 큰 효과는 " + ", ".join(f"{t} ({e:.2f})" for t, e in zip(big["항"], big["partial_eta2"], strict=True)))  # fmt: skip
+    fig.add_vline(x=tcrit, line={"color": INK, "width": 1.5, "dash": "dash"}, annotation_text=f"t = {tcrit:.2f}",
+                  annotation_position="bottom right", annotation_font_color=INK)  # fmt: skip
+    style(fig, height=max(360, 21 * len(eff)))
+    fig.update_xaxes(title_text="|표준화 효과| (t 값)")
+    top3 = ", ".join(eff["항"].iloc[::-1].head(3))
+    chart_head(f"표준화 효과의 파레토 차트: {fit.RESPONSES[resp]}",
+               f"가장 큰 효과는 {top3}. 기준선(α = 0.05)을 넘는 항 {int(sig.sum())}/{len(eff)}개")  # fmt: skip
     st.plotly_chart(fig, width="stretch")
     how_to_read(
-        "- 막대 하나가 ANOVA 항 하나입니다(범주형 2차 교호작용 모형, Type II). 길이는 편 η², 즉 그 항이 설명하는 변동의 비율입니다(0~1).\n"
-        "- 위쪽 긴 막대가 조정 손잡이 후보입니다. `:`가 붙은 항은 두 인자의 교호작용입니다.\n"
-        "- 막대가 길어도 유의하지 않을 수 있습니다. 유의성은 아래 표의 ●(Holm 보정 p < 0.05)로 확인하세요. 막대에 마우스를 올리면 F와 p가 나옵니다."
+        "- Minitab 파레토 차트와 같은 형식입니다. 막대 하나가 2차 반응표면 전체 모형(25항, G 배치, 코드화 단위)의 항 하나이고, 길이는 |t| 값입니다.\n"
+        f"- 점선은 유의 기준(α = 0.05에서 t = {tcrit:.2f})입니다. 넘는 막대(파랑)는 효과가 있다고 보고, 회색은 효과가 있다고 말할 근거가 없는 항입니다.\n"
+        "- `^2`는 곡률(2차) 항, `:`는 두 인자의 교호작용입니다. 막대에 마우스를 올리면 계수와 p가 나옵니다.\n"
+        "- 기준선은 다중 비교를 보정하지 않은 α입니다. 아래 ANOVA 표(범주형 모형, Type II)는 Holm 보정 p를 써서 더 엄격하므로, 기준선을 겨우 넘는 항은 표에서 유의하지 않을 수 있습니다."
     )
     left, right = st.columns(2, gap="large")
     with left:
@@ -474,6 +542,9 @@ def page_effects() -> None:
     what = st.radio("보기", ["G 배치의 반응 평균", "성형 가능(G) 비율"], horizontal=True)
     fig = make_subplots(rows=1, cols=6, shared_yaxes=True, subplot_titles=[f for f in config.FACTORS],
                         horizontal_spacing=0.02)  # fmt: skip
+    base = fit.g_frame(df, resp)[resp] if what.startswith("G 배치") else df["is_G"]
+    for i in range(len(config.FACTORS)):
+        fig.add_hline(y=float(base.mean()), line={"color": INK2, "width": 1, "dash": "dash"}, row=1, col=i + 1)
     for i, f in enumerate(config.FACTORS):
         m = fit.g_frame(df, resp).groupby(f)[resp].mean() if what.startswith("G 배치") else df.groupby(f)["is_G"].mean()
         fig.add_trace(go.Scatter(x=m.index.astype(str), y=m.to_numpy(), mode="lines+markers", showlegend=False,
@@ -490,6 +561,7 @@ def page_effects() -> None:
     how_to_read(
         "- 칸 하나가 인자 하나이고, 점은 그 수준에서의 평균입니다(분석 768배치. 반응 평균은 G 배치만).\n"
         "- 선이 가파를수록 효과가 크고, 평평하면 효과가 없습니다. 휘어 있으면 곡률(2차 효과)이 있습니다.\n"
+        "- 회색 가로 점선은 전체 평균입니다(Minitab 주효과도와 같은 형식). 점이 점선에서 멀수록 그 수준의 효과가 큽니다.\n"
         "- 다른 인자를 평균 낸 값이라 교호작용은 보이지 않습니다. 교호작용이 크면 이 그림만으로 조건을 정하면 안 됩니다.\n"
         "- G 배치는 인자 조합이 고르지 않아(Pinj 5 bar에는 G가 없음) 반응 평균에는 다른 인자의 효과가 섞입니다."
     )
@@ -614,6 +686,92 @@ def read_upload(raw: bytes) -> pd.DataFrame | None:
     return None
 
 
+def capability_sixpack(x: np.ndarray, batch: np.ndarray, cap: dict[str, float], tag: str) -> None:
+    """The four capability panels of Minitab's Sixpack (I and MR charts are drawn above)."""
+    mean, sw, so = cap["mean"], cap["sigma_within"], cap["sigma_overall"]
+    fig = make_subplots(rows=2, cols=2, horizontal_spacing=0.1,
+                        subplot_titles=["최근 25배치", "공정능력 히스토그램", "정규 확률도", "공정능력 도표"], vertical_spacing=0.22)  # fmt: skip
+    tail = slice(max(0, len(x) - 25), len(x))
+    fig.add_trace(go.Scatter(x=batch[tail], y=x[tail], mode="markers", marker={"color": NEUTRAL, "size": 7},
+                             showlegend=False, hovertemplate="배치 %{x}<br>%{y:.3f} g<extra></extra>"), row=1, col=1)  # fmt: skip
+    fig.add_hline(y=float(x[tail].mean()), line={"color": INK2, "width": 1}, row=1, col=1)
+
+    edges = np.histogram_bin_edges(x, bins="sturges")
+    width = float(edges[1] - edges[0]) if len(edges) > 1 and edges[1] > edges[0] else 0.005
+    fig.add_trace(go.Histogram(x=x, xbins={"start": float(edges[0]), "end": float(edges[-1]) + 1e-9, "size": width},
+                               marker={"color": "#c9c9c9", "line": {"color": "white", "width": 1}},
+                               showlegend=False, hovertemplate="%{x} g<br>%{y}배치<extra></extra>"), row=1, col=2)  # fmt: skip
+    lo, hi = min(LSL, float(x.min())) - 0.02, max(USL, float(x.max())) + 0.02
+    grid = np.linspace(lo, hi, 200)
+    for s, name, dash in [(sw, "군내", "solid"), (so, "전체", "dash")]:
+        if s > 0:
+            fig.add_trace(go.Scatter(x=grid, y=len(x) * width * stats.norm.pdf(grid, mean, s), mode="lines",
+                                     name=f"{name} 정규곡선", line={"color": INK if name == "군내" else BLUE,
+                                                                     "width": 1.8, "dash": dash},
+                                     hoverinfo="skip"), row=1, col=2)  # fmt: skip
+    for v, name in [(LSL, "LSL"), (T, "목표"), (USL, "USL")]:
+        fig.add_vline(x=v, line={"color": INK2, "width": 1, "dash": "dot" if name != "목표" else "solid"}, row=1, col=2)
+        fig.add_annotation(text=name, x=v, xref="x2", yref="y2 domain", y=0.97, showarrow=False, xanchor="left",
+                           xshift=3, font={"size": 11, "color": INK2})  # fmt: skip
+
+    srt = np.sort(x)
+    z = stats.norm.ppf((np.arange(1, len(x) + 1) - 0.3) / (len(x) + 0.4))  # median ranks, as Minitab
+    fig.add_trace(go.Scatter(x=srt, y=z, mode="markers", marker={"color": NEUTRAL, "size": 6}, showlegend=False,
+                             hovertemplate="%{x:.3f} g<extra></extra>"), row=2, col=1)  # fmt: skip
+    if so > 0:
+        fig.add_trace(go.Scatter(x=[mean - 3 * so, mean + 3 * so], y=[-3, 3], mode="lines", showlegend=False,
+                                 line={"color": BLUE, "width": 1.5}, hoverinfo="skip"), row=2, col=1)  # fmt: skip
+    pct = [1, 5, 20, 50, 80, 95, 99]
+    fig.update_yaxes(tickvals=stats.norm.ppf(np.array(pct) / 100), ticktext=[f"{p}%" for p in pct], range=[-3, 3],
+                     row=2, col=1)  # fmt: skip
+    ad_text = ""
+    if len(x) >= 8:
+        from statsmodels.stats.diagnostic import normal_ad
+
+        ad, ad_p = normal_ad(x)
+        ad_text = f"AD = {ad:.2f}, p = {p_text(float(ad_p))}"
+        fig.add_annotation(text=ad_text, xref="x3 domain", yref="y3 domain", x=0.02, y=0.98, showarrow=False,
+                           font={"size": 11, "color": INK2}, xanchor="left", yanchor="top")  # fmt: skip
+
+    rows = [("규격", LSL, USL, INK2), ("전체", mean - 3 * so, mean + 3 * so, BLUE), ("군내", mean - 3 * sw, mean + 3 * sw, INK)]
+    for i, (name, a, b, color) in enumerate(rows):
+        fig.add_trace(go.Scatter(x=[a, b], y=[i, i], mode="lines+markers", showlegend=False,
+                                 line={"color": color, "width": 3}, marker={"symbol": "line-ns", "size": 14,
+                                                                             "line": {"width": 2, "color": color}},
+                                 hovertemplate=f"{name} %{{x:.3f}} g<extra></extra>"), row=2, col=2)  # fmt: skip
+    fig.update_yaxes(tickvals=[0, 1, 2], ticktext=[r[0] for r in rows], range=[-0.6, 2.6], row=2, col=2)
+    fig.update_xaxes(title_text="배치", row=1, col=1)
+    fig.update_xaxes(title_text="배치 평균 무게 (g)", row=1, col=2)
+    fig.update_xaxes(title_text="배치 평균 무게 (g)", row=2, col=1)
+    fig.update_xaxes(title_text="배치 평균 무게 (g)", row=2, col=2)
+    style(fig, height=620)
+    fig.update_layout(bargap=0.02, legend={"y": 1.08})
+    fig.update_annotations(font={"color": INK})
+
+    def fmt(v: float) -> str:
+        return "—" if np.isnan(v) else f"{v:.2f}"
+
+    chart_head(f"공정능력 Sixpack (공차 ±0.05 g 가정){tag}",
+               f"Cpk {fmt(cap['cpk'])} · Ppk {fmt(cap['ppk'])} · 공차 밖 배치 {cap['share_out']:.0%}")  # fmt: skip
+    left, right = st.columns([4, 1])
+    left.plotly_chart(fig, width="stretch")
+    with right.container(border=True):
+        st.metric("Cpk (군내)", fmt(cap["cpk"]))
+        st.metric("Ppk (전체)", fmt(cap["ppk"]))
+        st.metric("공차 밖 배치", f"{cap['share_out']:.0%}")
+        st.caption(f"평균 {mean:.4f} g\n\nσ 군내 {sw:.4f} g\n\nσ 전체 {so:.4f} g\n\nn = {len(x)}")
+    if len(x) < spc.MIN_POINTS:
+        st.caption(f"{len(x)}배치로 계산한 값이라 불확실성이 큽니다. {spc.MIN_POINTS}배치 이상에서 판단하세요.")
+    how_to_read(
+        "- Minitab 공정능력 Sixpack의 여섯 칸 중 네 칸입니다(나머지 I·MR 관리도는 위에 있습니다). 공정이 먼저 관리 상태여야 공정능력 수치가 의미가 있습니다.\n"
+        "- **최근 25배치**: 최근에 패턴이나 이동이 있는지 봅니다.\n"
+        "- **히스토그램**: 막대가 공차(LSL~USL) 안에 들어와야 합니다. 검은 실선은 군내 σ(MR 기준), 파란 파선은 전체 σ로 그린 정규곡선입니다. 두 곡선이 크게 다르면 배치 사이 이동이 있다는 뜻입니다.\n"
+        f"- **정규 확률도**: 점이 직선을 따라가면 정규분포 가정이 맞습니다. Anderson-Darling p가 0.05보다 작으면 정규성이 의심됩니다{(' (' + ad_text + ')') if ad_text else ''}.\n"
+        "- **공정능력 도표**: 군내·전체 ±3σ 폭이 규격 폭보다 짧고 안쪽에 있어야 합니다. Cpk·Ppk 1.33 이상이 일반적인 기준입니다.\n"
+        "- 군내 σ는 입력한 전체 배치의 MR̄/1.128입니다(Minitab Sixpack과 같은 방식). 위 관리도의 한계는 처음 25배치로 고정한 값이라 둘이 다를 수 있습니다."
+    )
+
+
 def page_spc() -> None:
     st.title("I-MR 관리도 (배치 평균 무게)")
     slot = st.container()
@@ -682,6 +840,9 @@ def page_spc() -> None:
         for y, name, dash in [(lim.ucl, "UCL", "dash"), (lim.center, "CL", "solid"), (lim.lcl, "LCL", "dash")]:
             fig.add_hline(y=y, line={"color": INK, "width": 1, "dash": dash}, annotation_text=f"{name} {y:.3f}",
                           annotation_position="right", annotation_font_color=INK)  # fmt: skip
+        for k in (1, 2):  # zone boundaries (C | B | A), drawn faint so the 3-sigma limits stay the main lines
+            fig.add_hrect(y0=lim.center - k * lim.sigma, y1=lim.center + k * lim.sigma, fillcolor="#8a8a8a",
+                          opacity=0.07, line_width=0, layer="below")  # fmt: skip
         for y, name in [(LSL, "LSL"), (USL, "USL")]:
             fig.add_hline(y=y, line={"color": INK2, "width": 1, "dash": "dot"}, annotation_text=f"{name} {y:.3f}",
                           annotation_position="top left", annotation_font_color=INK2)  # fmt: skip
@@ -708,6 +869,7 @@ def page_spc() -> None:
         how_to_read(
             "- 위는 I 관리도(배치 평균 무게), 아래는 MR 관리도(이웃한 두 배치의 차이)입니다. 생산 순서대로 입력해야 의미가 있습니다.\n"
             "- 검은 점선(UCL·LCL)이 관리 한계, 회색 점선(LSL·USL)이 공차입니다. 관리 한계는 공정이 평소에 흔들리는 폭이고, 공차는 고객 요구라서 둘은 다릅니다.\n"
+            "- I 관리도의 옅은 띠 두 겹은 중심선 ±1σ, ±2σ 구역입니다. 정상이면 점의 약 2/3가 안쪽 띠(±1σ)에 있고, 바깥 띠에 점이 몰리면 산포가 커진 신호입니다.\n"
             "- I 관리도의 빨간 ×는 판정 규칙 위반입니다. 1: 한 점이 3σ 밖, 2: 중심선 한쪽에 9점 연속, 3: 6점 연속 상승 또는 하강(Minitab 판정 규칙 1~3).\n"
             "- MR 관리도의 빨간 ×는 MR 한계 초과, 즉 이웃 배치 사이에 급변이 있었다는 뜻입니다. 조치는 아래 표를 따르세요."
         )
@@ -726,21 +888,14 @@ def page_spc() -> None:
                  for i in range(len(x)) if labels[i] != "G"]  # fmt: skip
         hits = sorted(hits, key=lambda h: (not str(h["구분"]).startswith("⛔"), -int(h["_i"])))
         hits = [{k: v for k, v in h.items() if k != "_i"} for h in hits]
-        c = st.columns([3, 2])
-        with c[0]:
-            st.subheader("조치가 필요한 배치")
-            st.dataframe(pd.DataFrame(hits) if hits else pd.DataFrame({"구분": [], "배치": [], "규칙": [], "조치": []}),
-                         hide_index=True, width="stretch")  # fmt: skip
-            if not hits:
-                st.caption("위반 없음")
-        with c[1]:
-            st.subheader("공정능력 (공차 ±0.05 g 가정)")
-            cap = spc.capability(x, lim.sigma if not lim.provisional else float(np.nanmean(mr)) / spc.D2)
-            st.metric("Cpk (군내, MR 기준)", "—" if np.isnan(cap["cpk"]) else f"{cap['cpk']:.2f}")
-            st.metric("Ppk (전체 SD 기준)", "—" if np.isnan(cap["ppk"]) else f"{cap['ppk']:.2f}")
-            st.metric("공차 밖 배치 비율", f"{cap['share_out']:.0%}")
-            if len(x) < spc.MIN_POINTS:
-                st.caption(f"{len(x)}배치로 계산한 값이라 불확실성이 큽니다. {spc.MIN_POINTS}배치 이상에서 판단하세요.")
+        st.subheader("조치가 필요한 배치")
+        st.dataframe(pd.DataFrame(hits) if hits else pd.DataFrame({"구분": [], "배치": [], "규칙": [], "조치": []}),
+                     hide_index=True, width="stretch")  # fmt: skip
+        if not hits:
+            st.caption("위반 없음")
+
+        cap = spc.capability(x, float(np.nanmean(mr)) / spc.D2)  # Minitab Sixpack: within sigma from all points
+        capability_sixpack(x, batch, cap, tag)
 
         buf = stdio.StringIO()
         out_df = data.assign(이동범위=mr, **{names[k]: flags[k] for k in names})

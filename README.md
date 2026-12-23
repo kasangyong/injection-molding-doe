@@ -16,6 +16,15 @@
 
 전체 내용: [docs/final-report.md](docs/final-report.md) · 한 장 요약: [docs/a3-report.md](docs/a3-report.md)
 
+## 그림으로 보기
+
+| 무게에 효과가 있는 항 | 운전 창 (겹친 등고선도) | 검증: 예측 대 실제 |
+|---|---|---|
+| ![표준화 효과의 파레토 차트](reports/figures/analyze_pareto_w_mean.png) | ![겹친 등고선도](reports/figures/improve_overlaid_contour.png) | ![검증 산점도](reports/figures/validate_weight_pred.png) |
+| 보압(Ph)과 사출 온도(Tinj)가 가장 크고, 배압·보압 시간 항은 기준선 아래 | 초록 영역이 운전 창: 세 조건을 모두 만족하는 좁은 띠 | 검증 배치가 예측보다 평균 0.07 g 무거움 |
+
+그래프마다 읽는 법은 [docs/figures.md](docs/figures.md)에 있다.
+
 ## 문서
 
 | 문서 | 내용 |
@@ -35,6 +44,12 @@
 
 배포: https://injection-molding-doe.streamlit.app/ (첫 접속 시 데이터를 받고 모형을 적합하느라 30초~1분 걸린다)
 
+![조건 시뮬레이터 화면](docs/img/dashboard_simulator.png)
+
+| 반응 최적화 도구 (조건 시뮬레이터) | 공정능력 Sixpack 중 네 칸 (I-MR 관리도 화면, 모의 데이터) |
+|---|---|
+| ![반응 최적화 도구](docs/img/dashboard_optimizer.png) | ![공정능력 Sixpack](docs/img/dashboard_sixpack.png) |
+
 ```bash
 .venv/Scripts/python -m pip install -e ".[dashboard]"
 streamlit run app/dashboard.py
@@ -42,11 +57,11 @@ streamlit run app/dashboard.py
 
 | 화면 | 용도 |
 |---|---|
-| 개요 · 요인 효과 · 검증 결과 | 결과 보고 (커밋된 표만 읽음) |
-| 조건 시뮬레이터 | 조건별 P(G)·무게·에너지 예측, 인자별 프로파일러 |
-| 운전 창 지도 | 두 인자를 동시에 움직일 때의 무게 편차와 P(G) = 0.9 경계 |
+| 개요 · 요인 효과 · 검증 결과 | 결과 보고 (커밋된 표만 읽음). 요인 효과는 표준화 효과 파레토 차트, ANOVA, 주효과도 |
+| 조건 시뮬레이터 | 조건별 P(G)·무게·에너지 예측, Minitab 형식 반응 최적화 도표(반응별 만족도 d와 종합 D) |
+| 운전 창 지도 | 두 인자를 동시에 움직일 때의 겹친 등고선도(흰 영역 = 운전 창) 또는 무게 색 지도 |
 | 시작 보정 계산기 | 첫 3배치 평균으로 보압 조정량 계산 |
-| I-MR 관리도 | 배치 평균 무게 입력(CSV 또는 표), 판정 규칙 1~3, Cpk/Ppk |
+| I-MR 관리도 | 배치 평균 무게 입력(CSV 또는 표), 판정 규칙 1~3, ±1σ·±2σ 구역, 공정능력 Sixpack(Cpk/Ppk) |
 
 - 모형 화면은 `data/raw/Dataset.csv`가 없으면 Zenodo에서 한 번 받아 md5를 확인한다. 처음 모형 적합에 약 30초 걸린다
 - Streamlit Community Cloud에 이 저장소를 연결하면 그대로 배포된다. 메인 파일은 `app/dashboard.py`, 의존성은 `requirements.txt`
