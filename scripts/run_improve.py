@@ -169,7 +169,7 @@ ax.contourf(ax_x, ax_y, pw.astype(float), levels=[0.5, 1.5], colors=[plotting.SE
 c1 = ax.contour(ax_x, ax_y, pp["w_mu"].to_numpy().reshape(n, n),
                 levels=[config.TARGET_WEIGHT - config.DELTA, config.TARGET_WEIGHT, config.TARGET_WEIGHT + config.DELTA],
                 colors=[plotting.SERIES[0]], linestyles=["--", "-", "--"], linewidths=1.2)
-ax.clabel(c1, fmt="%.3f g", fontsize=8)
+ax.clabel(c1, levels=[config.TARGET_WEIGHT], fmt="%.3f g", fontsize=8)  # dashed lines = +/- tolerance
 c2 = ax.contour(ax_x, ax_y, pp["p_G"].to_numpy().reshape(n, n), levels=[0.9], colors=[plotting.SERIES[7]],
                 linewidths=1.2)
 ax.clabel(c2, fmt="P(G)=%.1f", fontsize=8)
@@ -177,14 +177,19 @@ c3 = ax.contour(ax_x, ax_y, pp["s_pred"].to_numpy().reshape(n, n), levels=[bound
                 linewidths=1.2)
 ax.clabel(c3, fmt="s=%.4f", fontsize=8)
 c4 = ax.contour(ax_x, ax_y, pp["e_mu"].to_numpy().reshape(n, n), levels=6, colors=[plotting.NEUTRAL], linewidths=0.7)
-ax.clabel(c4, fmt="%.0f Wh", fontsize=7)
-ax.scatter([best[fx]], [best[fy]], marker="*", s=180, color=plotting.TEXT, zorder=5)
+ax.clabel(c4, levels=c4.levels[1::2], fmt="%.0f Wh", fontsize=7)  # every other level, to avoid crowding
+ax.scatter([best[fx]], [best[fy]], marker="*", s=180, color=plotting.TEXT, zorder=5, clip_on=False)
 ax.set_xlabel(f"{config.LABEL_KO[fx]} {fx} ({config.UNITS[fx]})")
 ax.set_ylabel(f"{config.LABEL_KO[fy]} {fy} ({config.UNITS[fy]})")
 ax.grid(False)
 others = ", ".join(f"{f} {best[f]:g}" for f in config.FACTORS if f not in (fx, fy))
-plotting.headline(fig, "운전 창(초록)은 무게 목표선을 따라 난 좁은 띠다",
-                  f"파랑 = 무게 목표 ± 0.05 g, 빨강 = P(G) 0.9, 주황 = 산포 상한, 회색 = 에너지. ★ 최적점. 고정: {others}")
+pg_grid = pp["p_G"].to_numpy()
+red = ("빨강 = P(G) 0.9" if pg_grid.min() < 0.9 < pg_grid.max()
+       else f"P(G)는 이 단면 전체가 0.9 {'이상' if pg_grid.min() >= 0.9 else '미만'}(경계선 없음)")
+plotting.headline(fig, f"겹친 등고선도: {fx} × {fy}",
+                  f"초록 = 운전 창, 파랑 = 무게 목표(실선) ± 0.05 g(점선), {red}, 주황 = 산포 상한, 회색 = 에너지. "
+                  f"★ 최적점. 고정: {others}",
+                  "운전 창은 무게 목표선을 따라 난 좁은 띠다")  # fmt: skip
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "improve_overlaid_contour.png")
 out["contour_axes"] = [fx, fy]
@@ -215,8 +220,9 @@ for j, f in enumerate(config.FACTORS):
             ax.set_xlabel(f"{f} ({config.UNITS[f]})")
     axes[0, j].set_title(f"{best[f]:g}", fontsize=9.5, color=plotting.SERIES[7])
 fig.tight_layout()
-plotting.headline(fig, f"반응 최적화: 종합 desirability D = {best['D']:.3f}",
-                  "빨간 선 = 최적 조건. 한 인자만 움직이고 나머지는 최적 조건에 고정한 예측")
+plotting.headline(fig, "반응 최적화 프로파일",
+                  "빨간 선 = 최적 조건. 한 인자만 움직이고 나머지는 최적 조건에 고정한 예측",
+                  f"최적 조건의 종합 desirability D = {best['D']:.3f}")
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "improve_optimizer_profile.png")
 
@@ -275,7 +281,14 @@ criteria = {
     "data_rules": "Same loader and cleaning rules as the analysis (io.add_derived); energy outlier limit "
                   "recomputed on validation G batches by the same 3x-median rule",
 }
-config.CRITERIA.write_text(json.dumps(criteria, indent=2, ensure_ascii=False), encoding="utf-8")
+if config.VALIDATION_RESULT.exists():  # sealed after the one-shot validation: never rewrite, only compare
+    sealed = json.loads(config.CRITERIA.read_text(encoding="utf-8"))
+    keys = [k for k in criteria if k.startswith("V") or k == "models"]  # skip commit/date metadata
+    same = all(json.dumps(sealed.get(k), sort_keys=True) == json.dumps(json.loads(json.dumps(criteria[k])), sort_keys=True)
+               for k in keys)  # fmt: skip
+    print("criteria file sealed; recomputed thresholds and models", "match" if same else "DIFFER (sealed file kept)")
+else:
+    config.CRITERIA.write_text(json.dumps(criteria, indent=2, ensure_ascii=False), encoding="utf-8")
 out["criteria"] = {k: v for k, v in criteria.items() if k.startswith("V")}
 (config.TABLES / "improve_summary.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
 print(json.dumps(out, indent=1, ensure_ascii=False))

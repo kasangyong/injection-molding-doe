@@ -77,7 +77,8 @@ for xi, d in zip(x[2:], runs, strict=True):
     if d["p05"] < 0.80:  # whisker runs off the axis: print where it ends
         ax.text(xi, 0.802, f"↓ {d['p05']:.2f}", ha="center", va="bottom", fontsize=8.5, color=plotting.TEXT_2)
 ax.set_ylabel("95% 예측 구간 포함률")
-plotting.headline(fig, "V3 실패는 주로 치우침 때문으로 보인다 (사후 진단)",
-                  f"검증 G {len(g)}배치. 오차 막대는 무작위 추출 2,000회의 5~95백분위. 추정에 쓴 배치는 채점에서 뺐다")  # fmt: skip
+plotting.headline(fig, "95% 예측 구간 포함률: V3 사후 분석",
+                  f"검증 G {len(g)}배치. 오차 막대는 무작위 추출 2,000회의 5~95백분위. 추정에 쓴 배치는 채점에서 뺐다",
+                  "V3 실패는 구간 폭보다 치우침 때문으로 보인다 (사후 진단)")  # fmt: skip
 plotting.source(fig, "사후 분석: 사전 등록한 V3 판정(실패)은 바꾸지 않는다")
 plotting.save(fig, config.FIGURES / "v3_posthoc.png")

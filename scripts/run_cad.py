@@ -124,9 +124,10 @@ ax1.text(config.TARGET_WEIGHT, top * 0.97, f" 목표\n {config.TARGET_WEIGHT:.3f
 ax1.set_xlabel("샷 무게 배치 평균 (g)")
 ax1.set_ylabel("G 배치 수")
 ax1.set_title(f"G 배치 {len(g)}개의 샷 무게", pad=26)
-plotting.headline(fig, f"목표 무게는 CAD 형상 × 밀도보다 {config.TARGET_WEIGHT - mass['shot']:.2f} g 무겁다",
+plotting.headline(fig, "CAD 형상과 G 배치 샷 무게 분포",
                   f"CAD 부피 {vol['shot'] / 1000:.3f} cm³ × PP 밀도 {RHO} g/cm³(범위 {RHO_RANGE[0]}~{RHO_RANGE[1]} 음영). "
-                  "무게 1개 = 샷 1회(원판 2개 + 러너·스프루)")  # fmt: skip
+                  "무게 1개 = 샷 1회(원판 2개 + 러너·스프루)",
+                  f"목표 무게는 CAD 형상 × 밀도보다 {config.TARGET_WEIGHT - mass['shot']:.2f} g 무겁다")  # fmt: skip
 plotting.source(fig, "CAD: Parts_geometry.step(같은 레코드). 밀도: SABIC PP 579S 유통사 표기값")
 plotting.save(fig, config.FIGURES / "cad_target_weight.png")
 print(json.dumps(summary, indent=2, ensure_ascii=False))

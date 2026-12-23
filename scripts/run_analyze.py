@@ -72,7 +72,10 @@ for resp, label in fit.RESPONSES.items():
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("|표준화 효과| (t 값)")
     top3 = ", ".join(eff.index[:3])
-    plotting.headline(fig, f"{label}: 가장 큰 효과는 {top3}", "전체 2차 모형 25항의 표준화 효과, G 배치, 코딩 단위")
+    n_sig = int((eff["abs_t"] > tcrit).sum())
+    plotting.headline(fig, f"표준화 효과의 파레토 차트: {label}",
+                      f"전체 2차 모형 25항, G 배치, 코딩 단위. 빨간 점선 = 유의 기준 t = {tcrit:.2f}",
+                      f"가장 큰 효과는 {top3}. 기준선을 넘는 항 {n_sig}개")  # fmt: skip
     plotting.source(fig)
     plotting.save(fig, config.FIGURES / f"analyze_pareto_{resp}.png")
 
@@ -100,8 +103,9 @@ for resp, label in fit.RESPONSES.items():
     axes[1, 1].set_xlabel("배치 번호 (실행 순서인지 알 수 없음)")
     fig.tight_layout()
     s = models.model_summary(reduced)
-    plotting.headline(fig, f"{label} 축소 모형 잔차 (S = {s['S']:.4g}, R² = {s['R2']:.1%}, 예측 R² = {s['R2_pred']:.1%})",
-                      f"G 배치 {s['n']}개, {s['terms']}항")
+    n_out = int((np.abs(resid) > 3 * s["S"]).sum())
+    plotting.headline(fig, f"잔차 그림: {label} 축소 모형", f"G 배치 {s['n']}개, {s['terms']}항",
+                      f"S = {s['S']:.4g}, R² = {s['R2']:.1%}, 예측 R² = {s['R2_pred']:.1%}. |잔차| > 3S인 배치 {n_out}개")  # fmt: skip
     plotting.source(fig)
     plotting.save(fig, config.FIGURES / f"analyze_resid_{resp}.png")
     summary[f"resid_{resp}"] = {
@@ -136,8 +140,9 @@ for i, (col, lab, frame) in enumerate(rows):
         if col == "w_mean":
             ax.axhline(config.TARGET_WEIGHT, color=plotting.SERIES[2], lw=0.9)
 fig.tight_layout()
-plotting.headline(fig, "주효과도: 성형 가능성은 Pinj, 무게는 Ph·Tinj·tinj, 에너지는 Tinj가 좌우",
-                  "수준별 평균(1행 768배치, 2~3행 G 배치). 점선 = 전체 평균, 초록 실선 = 목표 무게 5.645 g")
+plotting.headline(fig, "주효과도",
+                  "수준별 평균(1행 768배치, 2~3행 G 배치). 점선 = 전체 평균, 초록 실선 = 목표 무게 5.645 g",
+                  "성형 가능성은 Pinj, 무게는 Ph·Tinj·tinj, 에너지는 Tinj가 좌우한다")
 plotting.source(fig, "G 배치는 불균형(예: Pinj 5 bar에는 G가 없다)이라 2~3행의 수준 평균에는 다른 인자의 효과가 섞인다")
 plotting.save(fig, config.FIGURES / "analyze_main_effects.png")
 
@@ -157,7 +162,9 @@ for ax, term in zip(axes, inter.index, strict=True):
     ax.legend(fontsize=7.5)
 axes[0].set_ylabel("무게 평균 (g)")
 fig.tight_layout()
-plotting.headline(fig, "무게의 큰 교호작용 4개", "G 배치 셀 평균. 편 η²는 범주형 ANOVA 기준")
+top_i = inter.index[0]
+plotting.headline(fig, "교호작용도: 무게 (편 η² 상위 4개)", "G 배치 셀 평균. 편 η²는 범주형 ANOVA 기준. 초록 점선 = 목표 무게",
+                  f"가장 큰 교호작용은 {top_i.replace(':', ' × ')} (편 η² {inter.loc[top_i, 'partial_eta2']:.2f})")  # fmt: skip
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "analyze_interactions_w_mean.png")
 summary["top_interactions_w_mean"] = inter.index.tolist()

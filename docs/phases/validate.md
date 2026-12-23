@@ -13,6 +13,7 @@
 | 기준 고정 | `94b744a` | `986ba52` |
 | 판정 실행 | `10a48ac` | `afb11f2` |
 - 검증 배치 노출: 판정 전 파일 점검 중 998~1000배치 3행이 한 번 화면에 출력됐다. 분석 선택에는 쓰지 않았다
+- 그림 다시 그리기: 판정 스크립트가 만든 그림 두 장(`validate_weight_pred.png`, `validate_window.png`)은 제목 형식을 바꾸고 범례 겹침을 고치려고 `scripts/run_validate_figures.py`로 다시 그렸다. 저장된 예측값(`reports/tables/validate_predictions.csv`)과 결과 파일만 읽고, 판정 스크립트는 다시 돌리지 않았다. 숫자는 그대로다
 
 ## 2. 검증 세트
 

@@ -67,9 +67,10 @@ def setup() -> None:
     )
 
 
-def headline(fig: plt.Figure, title: str, sub: str | None = None) -> None:
-    """Finding as a bold title, what is plotted as a grey subtitle. Placed above the content on save."""
-    fig._doe_head = (title, sub)  # type: ignore[attr-defined]
+def headline(fig: plt.Figure, title: str, sub: str | None = None, finding: str | None = None) -> None:
+    """Chart name as the bold title, the finding as a dark "결과:" line, what is plotted as a grey line.
+    Placed above the content on save."""
+    fig._doe_head = (title, sub, finding)  # type: ignore[attr-defined]
 
 
 def source(fig: plt.Figure, note: str | None = None) -> None:
@@ -84,11 +85,14 @@ def _place(fig: plt.Figure) -> None:
     x0 = bb.x0 / w
     head = getattr(fig, "_doe_head", None)
     if head:
-        title, sub = head
+        title, sub, finding = head
         y = (bb.y1 + 0.12) / h
         if sub:
             fig.text(x0, y, sub, fontsize=9.5, color=TEXT_2, ha="left", va="bottom")
             y += 0.26 / h
+        if finding:
+            fig.text(x0, y, f"결과: {finding}", fontsize=10.5, color=TEXT, ha="left", va="bottom")
+            y += 0.30 / h
         fig.text(x0, y, title, fontsize=14, weight="bold", color=TEXT, ha="left", va="bottom")
     src = getattr(fig, "_doe_source", None)
     if src:

@@ -29,6 +29,7 @@
 | [docs/phases/validate.md](docs/phases/validate.md) | 판정 결과와 사후 탐색 |
 | [docs/phases/control.md](docs/phases/control.md) | 관리 계획, 다음 실험 |
 | [docs/appendix-minitab.md](docs/appendix-minitab.md) | Minitab 대조 절차 |
+| [docs/figures.md](docs/figures.md) | 그림 모음(대표 15장, 같은 형식 5장은 파일명 안내)과 그래프 읽는 법 |
 
 ## 대시보드
 
@@ -70,7 +71,7 @@ pytest && ruff check . && mypy
 ```
 
 - `scripts/run_validate.py`는 이미 한 번 실행됐다. 결과는 `reports/validation_result.json`에 있고, 스크립트는 다시 실행되지 않게 막혀 있다(`--dry-run`은 분석 배치로만 돈다). 새로 받은 저장소에서는 `reports/validation_unlock`이 없으므로 검증 배치가 잠긴 상태로 시작한다
-- 사후 탐색: `python scripts/run_validate_explore.py`, `python scripts/run_v3_posthoc.py` (검증 결과 파일 필요, 판정은 바꾸지 않음)
+- 사후 탐색: `python scripts/run_validate_explore.py`, `python scripts/run_v3_posthoc.py`, `python scripts/run_validate_figures.py` (검증 결과 파일 필요, 판정은 바꾸지 않음)
 - CI(GitHub Actions)가 push마다 원자료를 받아 md5를 확인한 뒤 ruff, mypy, pytest(대시보드 화면 실행 포함)를 돌린다
 
 ## 구조

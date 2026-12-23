@@ -67,6 +67,18 @@ def label(f: str) -> str:
     return f"{config.LABEL_KO[f]} {f} ({config.UNITS[f]})"
 
 
+def chart_head(name: str, finding: str, target: Any = None) -> None:
+    """Chart name, then the one-line result: the same layout as the report figures."""
+    box = target if target is not None else st.container()
+    box.subheader(name)
+    box.markdown(f"**결과:** {finding}")
+
+
+def how_to_read(text: str) -> None:
+    with st.expander("이 그래프 읽는 법"):
+        st.markdown(text)
+
+
 def style(fig: go.Figure, height: int = 360, title: str | None = None) -> go.Figure:
     fig.update_layout(
         template="plotly_white",
@@ -306,8 +318,9 @@ def page_simulator() -> None:
             "무게 공차는 맞히지 못했습니다. 실제 무게는 시작 보정 계산기로 맞추세요."
         )
 
-    st.subheader("한 인자씩 움직였을 때 (프로파일러)")
-    resp = st.radio("반응", ["무게 (g)", "성형 가능성 P(G)", "에너지 (Wh)"], horizontal=True)
+    head = st.container()
+    resp = st.radio("프로파일러 반응", ["무게 (g)", "성형 가능성 P(G)", "에너지 (Wh)"], horizontal=True)
+    swing: dict[str, float] = {}
     fig = make_subplots(rows=2, cols=3, subplot_titles=[label(f) for f in config.FACTORS],
                         shared_yaxes=True, horizontal_spacing=0.04, vertical_spacing=0.16)  # fmt: skip
     for i, f in enumerate(config.FACTORS):
@@ -321,6 +334,7 @@ def page_simulator() -> None:
             [("RSM", pr["w_mu"], BLUE), ("GP (보조)", pr["w_mu_gp"], ORANGE)] if resp.startswith("무게")
             else [("P(G)", pr["p_G"], BLUE)] if resp.startswith("성형") else [("에너지", pr["e_mu"], BLUE)]
         )  # fmt: skip
+        swing[f] = float(np.ptp(np.asarray(series[0][1], dtype=float)))
         for name, ys, color in series:
             fig.add_trace(go.Scatter(x=xs, y=ys, name=name, line={"color": color, "width": 2},
                                      legendgroup=name, showlegend=(i == 0 and len(series) > 1),
@@ -332,8 +346,18 @@ def page_simulator() -> None:
                           row=r, col=col)  # fmt: skip
     style(fig, height=540)
     fig.update_layout(margin={"t": 80}, legend={"y": 1.1})
+    top = max(swing, key=lambda k: swing[k])
+    name, unit = {"무게 (g)": ("무게를", " g"), "성형 가능성 P(G)": ("P(G)를", ""), "에너지 (Wh)": ("에너지를", " Wh")}[resp]
+    chart_head("예측 프로파일러: 한 인자씩 움직였을 때",
+               f"현재 설정에서 {name} 가장 크게 바꾸는 인자는 {config.LABEL_KO[top]} {top} "
+               f"(범위 끝에서 끝까지 {swing[top]:.3g}{unit} 변화)", target=head)  # fmt: skip
     st.plotly_chart(fig, width="stretch")
-    st.caption("회색 띠는 공차(±0.05 g), 점선은 현재 설정값입니다. 나머지 인자는 왼쪽 설정값에 고정했습니다.")
+    how_to_read(
+        "- 칸 하나가 인자 하나입니다. 그 인자만 설계 범위 끝에서 끝까지 움직이고, 나머지 인자는 왼쪽 설정값에 고정한 예측입니다.\n"
+        "- 세로 점선이 현재 설정값입니다. 점선 근처에서 곡선이 가파르면 그 인자가 조금만 흔들려도 결과가 크게 바뀝니다.\n"
+        "- 무게를 고르면 회색 띠가 공차(목표 ±0.05 g)이고, RSM(주 모형)과 GP(보조) 두 곡선이 나옵니다. 두 곡선이 크게 다르면 그 구간의 예측은 불확실합니다.\n"
+        "- 이 화면은 Minitab 반응 최적화 도구의 프로파일과 같은 방식입니다."
+    )
 
 
 def page_window() -> None:
@@ -382,10 +406,15 @@ def page_window() -> None:
     style(fig, height=560)
     fig.update_xaxes(title_text=label(fx))
     fig.update_yaxes(title_text=label(fy))
+    chart_head(f"운전 창 지도: {fx} × {fy}", f"이 단면에서 운전 창 안에 드는 조건은 {win.mean():.0%}입니다")
     st.plotly_chart(fig, width="stretch")
-    st.caption(
-        f"실선은 무게가 공차 경계(목표 ±0.05 g)인 곳, 점선은 P(G) = 0.9인 곳입니다. 회색에 가까울수록 목표에 가깝습니다. "
-        f"표시하지 않은 인자는 왼쪽 설정값에 고정했습니다. 이 단면에서 운전 창 안 비율: {win.mean():.0%}"
+    how_to_read(
+        "- 두 인자만 움직이고, 표시하지 않은 인자는 왼쪽 설정값에 고정한 예측 지도입니다(Minitab의 겹친 등고선도와 같은 용도).\n"
+        "- 색은 목표 대비 예측 무게입니다. 회색에 가까울수록 목표에 가깝고, 파랑·빨강으로 갈수록 가볍거나 무겁습니다.\n"
+        "- 실선 두 개 사이가 무게 공차(목표 ±0.05 g) 안입니다. 점선은 P(G) = 0.9 경계이고, 성형이 잘 되는 쪽이 P(G) ≥ 0.9입니다.\n"
+        "- 운전 창은 이 두 조건에 예측 산포 ≤ 상한까지 세 조건을 모두 만족하는 곳입니다. 산포 경계는 지도에 그리지 않았으니, 칸에 마우스를 올려 ‘운전 창 안/밖’을 확인하세요.\n"
+        "- 점선이 보이지 않으면 이 단면 전체가 P(G) 0.9 이상(또는 미만)이라는 뜻입니다.\n"
+        "- × 표시가 현재 설정입니다. 지도의 칸에 마우스를 올리면 예측 무게, P(G), 운전 창 여부가 나옵니다."
     )
     banner("info", "무게 경계선은 참고용", f"{window_check()}. 경계선은 성형 가능성 판단에는 믿을 만하지만, 무게는 시작 보정 계산기로 맞추세요.")
 
@@ -400,9 +429,17 @@ def page_effects() -> None:
         customdata=np.c_[terms["F"], terms["p_holm"]],
         hovertemplate="%{y}<br>편 η² %{x:.3f}<br>F %{customdata[0]:.1f}<br>p(Holm) %{customdata[1]:.2g}<extra></extra>",
     ))  # fmt: skip
-    style(fig, height=max(320, 22 * len(terms)), title="효과 크기 (편 η², 범주형 2차 교호작용 ANOVA)")
+    style(fig, height=max(320, 22 * len(terms)))
     fig.update_xaxes(title_text="편 η²", range=[0, 1])
+    big = terms.iloc[::-1].head(3)
+    chart_head(f"효과 크기 차트 (편 η²): {fit.RESPONSES[resp]}",
+               "가장 큰 효과는 " + ", ".join(f"{t} ({e:.2f})" for t, e in zip(big["항"], big["partial_eta2"], strict=True)))  # fmt: skip
     st.plotly_chart(fig, width="stretch")
+    how_to_read(
+        "- 막대 하나가 ANOVA 항 하나입니다(범주형 2차 교호작용 모형, Type II). 길이는 편 η², 즉 그 항이 설명하는 변동의 비율입니다(0~1).\n"
+        "- 위쪽 긴 막대가 조정 손잡이 후보입니다. `:`가 붙은 항은 두 인자의 교호작용입니다.\n"
+        "- 막대가 길어도 유의하지 않을 수 있습니다. 유의성은 아래 표의 ●(Holm 보정 p < 0.05)로 확인하세요. 막대에 마우스를 올리면 F와 p가 나옵니다."
+    )
     left, right = st.columns(2, gap="large")
     with left:
         st.markdown("**ANOVA** · Type II, 3차 이상 교호작용은 오차에 합침")
@@ -429,11 +466,11 @@ def page_effects() -> None:
                                                                   max_value=float(coef["abs_t"].max()))},
         )  # fmt: skip
 
-    st.subheader("주효과도 (분석 768배치)")
     if not ensure_dataset():
         st.info("주효과도는 원자료(data/raw/Dataset.csv)가 있어야 그립니다.")
         return
     df, _ = require_models()
+    head = st.container()
     what = st.radio("보기", ["G 배치의 반응 평균", "성형 가능(G) 비율"], horizontal=True)
     fig = make_subplots(rows=1, cols=6, shared_yaxes=True, subplot_titles=[f for f in config.FACTORS],
                         horizontal_spacing=0.02)  # fmt: skip
@@ -444,7 +481,18 @@ def page_effects() -> None:
                                  hovertemplate=f"{f} = %{{x}}<br>평균 %{{y:.3f}}<extra></extra>"),
                       row=1, col=i + 1)  # fmt: skip
     style(fig, height=320)
+    rng = {f: float(np.ptp(np.asarray(tr.y, dtype=float))) for f, tr in zip(config.FACTORS, fig.data, strict=True)}
+    top = max(rng, key=lambda k: rng[k])
+    chart_head(f"주효과도: {fit.RESPONSES[resp] if what.startswith('G 배치') else '성형 가능(G) 비율'}",
+               f"수준에 따라 평균이 가장 크게 바뀌는 인자는 {config.LABEL_KO[top]} {top}(최대−최소 {rng[top]:.3g})",
+               target=head)  # fmt: skip
     st.plotly_chart(fig, width="stretch")
+    how_to_read(
+        "- 칸 하나가 인자 하나이고, 점은 그 수준에서의 평균입니다(분석 768배치. 반응 평균은 G 배치만).\n"
+        "- 선이 가파를수록 효과가 크고, 평평하면 효과가 없습니다. 휘어 있으면 곡률(2차 효과)이 있습니다.\n"
+        "- 다른 인자를 평균 낸 값이라 교호작용은 보이지 않습니다. 교호작용이 크면 이 그림만으로 조건을 정하면 안 됩니다.\n"
+        "- G 배치는 인자 조합이 고르지 않아(Pinj 5 bar에는 G가 없음) 반응 평균에는 다른 인자의 효과가 섞입니다."
+    )
 
 
 def page_validation() -> None:
@@ -474,7 +522,6 @@ def page_validation() -> None:
         st.caption("구간 폭은 대체로 맞았고 중심이 어긋난 것이 주된 원인으로 보입니다. 판정 뒤 같은 데이터로 한 계산이라 성능 주장에 쓰지 않습니다. "
                    "확인하려면 새 확인 실험이 필요합니다.")  # fmt: skip
 
-    st.subheader("예측 무게와 실제 무게 (검증 G 배치)")
     pr = table("validate_predictions.csv")
     g = pr[pr["is_G"] == 1]
     fig = go.Figure()
@@ -492,10 +539,15 @@ def page_validation() -> None:
     style(fig, height=480)
     fig.update_xaxes(title_text="예측 무게 (g, RSM)")
     fig.update_yaxes(title_text="실제 배치 평균 무게 (g)")
+    chart_head("예측 대 실제 무게 산점도: 검증 G 배치",
+               f"실제가 예측보다 평균 {val['supp_weight_bias_rsm']:+.3f} g 무거웠습니다. "
+               f"운전 창 안 {val['V6']['n_inside']}배치 중 공차 안은 {val['V6']['n_G_and_in_spec']}배치입니다")  # fmt: skip
     st.plotly_chart(fig, width="stretch")
-    st.caption(
-        f"회색 띠는 공차(목표 ±0.05 g). 점이 대각선 위에 몰려 있습니다: 실제가 예측보다 평균 {val['supp_weight_bias_rsm']:+.3f} g "
-        f"무거웠습니다. 운전 창 안 {val['V6']['n_inside']}배치 중 공차 안은 {val['V6']['n_G_and_in_spec']}배치였습니다."
+    how_to_read(
+        "- 점 하나가 처음 보는 검증 배치 하나입니다. 가로축은 모형 예측, 세로축은 실측입니다.\n"
+        "- 점선(예측 = 실제) 위에 있으면 예측이 맞은 것입니다. 점들이 점선을 따라 올라가면 조건의 순위는 맞힌다는 뜻입니다.\n"
+        "- 점들이 점선보다 한쪽으로 몰려 있으면 예측이 체계적으로 치우친 것입니다. 이런 치우침에는 시작 보정(첫 3배치 평균으로 보압 조정)을 권고하지만, 효과는 아직 확인 실험으로 검증하지 않았습니다.\n"
+        "- 회색 띠는 공차(목표 ±0.05 g)이고, 주황 점이 사전 등록한 운전 창 안의 배치입니다."
     )
 
 
@@ -618,6 +670,9 @@ def page_spc() -> None:
 
         tag = " · 모의 데이터" if simulated else ""
         bad = flags[["test1", "test2", "test3"]].any(axis=1).to_numpy()
+        n_mr = int(flags["mr_out"].sum())
+        chart_head(f"판정 요약{tag}",
+                   f"{len(x)}배치 중 판정 규칙 위반 {int(bad.sum())}배치, MR 한계 초과 {n_mr}배치")  # fmt: skip
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=batch, y=x, mode="lines+markers", name="배치 평균", line={"color": NEUTRAL, "width": 2},
                                  marker={"size": 8}, hovertemplate="배치 %{x}<br>%{y:.3f} g<extra></extra>"))  # fmt: skip
@@ -630,7 +685,7 @@ def page_spc() -> None:
         for y, name in [(LSL, "LSL"), (USL, "USL")]:
             fig.add_hline(y=y, line={"color": INK2, "width": 1, "dash": "dot"}, annotation_text=f"{name} {y:.3f}",
                           annotation_position="top left", annotation_font_color=INK2)  # fmt: skip
-        style(fig, height=380, title=f"개별값(I) 관리도{tag}")
+        style(fig, height=380, title="개별값(I) 관리도")
         fig.update_layout(margin={"r": 110})
         fig.update_yaxes(title_text="배치 평균 무게 (g)")
         fig.update_xaxes(title_text="배치")
@@ -645,11 +700,17 @@ def page_spc() -> None:
         for y, name in [(lim.mr_ucl, "UCL"), (lim.mr_bar, "MR̄")]:
             fig.add_hline(y=y, line={"color": INK, "width": 1, "dash": "dash" if name == "UCL" else "solid"},
                           annotation_text=f"{name} {y:.3f}", annotation_position="right", annotation_font_color=INK)  # fmt: skip
-        style(fig, height=280, title=f"이동범위(MR) 관리도{tag}")
+        style(fig, height=280, title="이동범위(MR) 관리도")
         fig.update_layout(margin={"r": 110})
         fig.update_yaxes(title_text="이동범위 (g)", rangemode="tozero")
         fig.update_xaxes(title_text="배치")
         st.plotly_chart(fig, width="stretch")
+        how_to_read(
+            "- 위는 I 관리도(배치 평균 무게), 아래는 MR 관리도(이웃한 두 배치의 차이)입니다. 생산 순서대로 입력해야 의미가 있습니다.\n"
+            "- 검은 점선(UCL·LCL)이 관리 한계, 회색 점선(LSL·USL)이 공차입니다. 관리 한계는 공정이 평소에 흔들리는 폭이고, 공차는 고객 요구라서 둘은 다릅니다.\n"
+            "- I 관리도의 빨간 ×는 판정 규칙 위반입니다. 1: 한 점이 3σ 밖, 2: 중심선 한쪽에 9점 연속, 3: 6점 연속 상승 또는 하강(Minitab 판정 규칙 1~3).\n"
+            "- MR 관리도의 빨간 ×는 MR 한계 초과, 즉 이웃 배치 사이에 급변이 있었다는 뜻입니다. 조치는 아래 표를 따르세요."
+        )
 
         names = {"test1": "1: 3σ 밖", "test2": "2: 중심선 한쪽 9개 연속", "test3": "3: 6개 연속 상승/하강", "mr_out": "MR 한계 초과"}
         action = {"test1": "즉시 설정값·원료 확인", "test2": "중심 이동: 시작 보정 다시", "test3": "추세: 원인 조사",

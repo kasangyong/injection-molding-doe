@@ -131,8 +131,9 @@ for i in range(rate.shape[0]):
 ax.set_xlabel("사출 온도 Tinj (°C)")
 ax.set_ylabel("사출 압력 Pinj (bar)")
 fig.colorbar(im, ax=ax, shrink=0.8, label="G 비율")
-plotting.headline(fig, f"설계 공간 768배치 중 G는 {labels['G']}개({out['G_rate']:.0%})",
-                  "Tinj × Pinj 칸마다 48배치(나머지 4인자 조합)의 G 비율")
+plotting.headline(fig, "성형 가능(G) 비율 지도: Tinj × Pinj",
+                  "칸마다 48배치(나머지 4인자 조합)의 G 비율",
+                  f"768배치 중 G는 {labels['G']}개({out['G_rate']:.0%}). Pinj 5 bar에서는 0%")
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "measure_g_rate_map.png")
 
@@ -145,8 +146,9 @@ ax.axvline(config.TARGET_WEIGHT, color=plotting.SERIES[2], lw=1.4)
 ax.set_xlabel("배치 평균 무게 (g)")
 ax.set_ylabel("배치 수")
 ax.legend(loc="upper left")
-plotting.headline(fig, f"G 배치 평균 무게는 {g['w_mean'].min():.2f}~{g['w_mean'].max():.2f} g로 넓게 퍼져 있다",
-                  f"목표 {config.TARGET_WEIGHT} g(저자 정의) ± 0.05 g(가정 공차)")
+plotting.headline(fig, "G 배치 샷 무게 분포",
+                  f"배치 평균. 목표 {config.TARGET_WEIGHT} g(저자 정의) ± 0.05 g(가정 공차)",
+                  f"{g['w_mean'].min():.2f}~{g['w_mean'].max():.2f} g로 넓게 퍼져 있다")
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "measure_weight_hist.png")
 
@@ -157,8 +159,9 @@ ax.axvline(resolution * 1000, color=plotting.TEXT, lw=1.2, ls="--")
 ax.text(resolution * 1000, ax.get_ylim()[1] * 0.92, " 저울 분해능 1 mg", fontsize=8.5, color=plotting.TEXT)
 ax.set_xlabel("배치 안 5샷 표준편차 (mg)")
 ax.set_ylabel("배치 수")
-plotting.headline(fig, f"배치 안 산포(합동 {pooled * 1000:.1f} mg)는 저울 분해능의 {pooled / resolution:.0f}배",
-                  "G 배치, 5샷 표준편차(샷 = 원판 2개 + 러너). 측정 오차와 샷 간 차이가 섞인 값")
+plotting.headline(fig, "배치 안 산포 분포",
+                  "G 배치, 5샷 표준편차(샷 = 원판 2개 + 러너). 측정 오차와 샷 간 차이가 섞인 값",
+                  f"합동 {pooled * 1000:.1f} mg로 저울 분해능의 {pooled / resolution:.0f}배")
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "measure_within_sd.png")
 
@@ -171,7 +174,8 @@ for lab in ["G", "Y", "R"]:
 ax.set_xlabel("배치 에너지 (Wh)")
 ax.set_ylabel("배치 수")
 ax.legend()
-plotting.headline(fig, "R 배치는 사출이 되지 않아 에너지가 0에 가깝다",
-                  "라벨별 배치 에너지(5사이클 합). 기록 오류 1건(268 Wh) 제외")
+plotting.headline(fig, "라벨별 배치 에너지 분포",
+                  "라벨별 배치 에너지(5사이클 합). 기록 오류 1건(268 Wh) 제외",
+                  "R 배치는 사출이 되지 않아 에너지가 0에 가깝다")
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "measure_energy_hist.png")

@@ -78,7 +78,8 @@ ax.axvline(0, color=plotting.TEXT_2, lw=0.8)
 ax.set_xlabel("실제 − 예측 무게 (g), 축소 RSM")
 ax.set_ylabel("밀도")
 ax.legend()
-plotting.headline(fig, f"검증 배치는 예측보다 평균 {vg['r_rsm'].mean():+.3f} g 무겁다",
-                  "축소 RSM 잔차 분포. 분석 배치(학습)와 검증 배치(처음 보는 조건) 비교")
+plotting.headline(fig, "잔차 분포: 분석 배치 대 검증 배치",
+                  "축소 RSM 잔차. 분석 배치(학습)와 검증 배치(처음 보는 조건) 비교",
+                  f"검증 배치는 예측보다 평균 {vg['r_rsm'].mean():+.3f} g 무겁다")
 plotting.source(fig, "사후 탐색: 판정 결과를 바꾸지 않는다")
 plotting.save(fig, config.FIGURES / "validate_bias.png")
