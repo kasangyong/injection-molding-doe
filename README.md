@@ -29,6 +29,8 @@
 
 ## 대시보드
 
+배포: https://injection-molding-doe.streamlit.app/ (첫 접속 시 데이터를 받고 모형을 적합하느라 30초~1분 걸린다)
+
 ```bash
 .venv/Scripts/python -m pip install -e ".[dashboard]"
 streamlit run app/dashboard.py
