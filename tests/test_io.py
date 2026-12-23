@@ -46,3 +46,29 @@ def test_add_derived_weight_stats() -> None:
     assert out.loc[0, "w_sd"] == pytest.approx(0.2)
     assert pd.isna(out.loc[1, "ln_s"])
     assert list(out["is_G"]) == [1, 0]
+
+
+def test_gross_part_error_is_masked() -> None:
+    frame = pd.DataFrame(
+        {
+            "label_viability": ["G"],
+            "P1_weight": [5.70],
+            "P2_weight": [5.71],
+            "P3_weight": [6.71],
+            "P4_weight": [5.72],
+            "P5_weight": [5.69],
+        }
+    )
+    out = io.add_derived(frame)
+    assert out.loc[0, "n_gross_parts"] == 1
+    assert out.loc[0, "n_parts"] == 4
+    assert out.loc[0, "w_mean"] == pytest.approx(5.705)
+
+
+def test_energy_outlier_rule() -> None:
+    frame = pd.DataFrame(
+        {"label_viability": ["G"] * 6, "energy": [40.0, 41.0, 42.0, 85.0, 44.0, 268.0], **{c: [5.7] * 6 for c in
+         ["P1_weight", "P2_weight", "P3_weight", "P4_weight", "P5_weight"]}}
+    )
+    out = io.add_derived(frame)
+    assert out["energy_clean"].isna().tolist() == [False] * 5 + [True]  # 85 kept, 268 dropped

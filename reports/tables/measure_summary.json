@@ -1,0 +1,158 @@
+{
+  "md5": "59bd6dacadbabc8de01eb2d73f36179a",
+  "md5_ok": true,
+  "rows_total": 1000,
+  "rows_analysis": 768,
+  "unique_settings": 768,
+  "full_factorial": true,
+  "levels_match": true,
+  "cycle_time_max_abs_diff": 0.0,
+  "weight_avg_max_abs_diff": 0.5954999999999995,
+  "n_parts_by_label": {
+    "G": {
+      "0": 1,
+      "4": 5,
+      "5": 508,
+      "All": 514
+    },
+    "R": {
+      "0": 210,
+      "4": 0,
+      "5": 0,
+      "All": 210
+    },
+    "Y": {
+      "0": 0,
+      "4": 0,
+      "5": 44,
+      "All": 44
+    },
+    "All": {
+      "0": 211,
+      "4": 5,
+      "5": 552,
+      "All": 768
+    }
+  },
+  "energy_missing_by_label": {
+    "G": 70,
+    "R": 137,
+    "Y": 14
+  },
+  "label_counts": {
+    "G": 514,
+    "Y": 44,
+    "R": 210
+  },
+  "G_rate": 0.6692708333333334,
+  "G_w_mean": {
+    "mean": 5.676790409356725,
+    "sd": 0.25750847840719715,
+    "min": 5.0762,
+    "p10": 5.25312,
+    "median": 5.719799999999999,
+    "p90": 5.9856799999999994,
+    "max": 6.0906
+  },
+  "Y_w_mean_median": 5.2809,
+  "n_gross_parts": 4,
+  "gross_part_batches": [
+    336,
+    408,
+    500,
+    642
+  ],
+  "energy_outlier_batches": [
+    403
+  ],
+  "energy_by_label": {
+    "G": {
+      "n": 444,
+      "median": 43.0525,
+      "max": 268.465
+    },
+    "R": {
+      "n": 73,
+      "median": 0.235,
+      "max": 27.225
+    },
+    "Y": {
+      "n": 30,
+      "median": 41.1275,
+      "max": 69.68
+    }
+  },
+  "energy_missing_runs_ge5": [
+    [
+      1,
+      30
+    ],
+    [
+      48,
+      61
+    ],
+    [
+      97,
+      109
+    ],
+    [
+      146,
+      156
+    ],
+    [
+      193,
+      204
+    ],
+    [
+      241,
+      252
+    ],
+    [
+      571,
+      575
+    ],
+    [
+      577,
+      614
+    ],
+    [
+      691,
+      732
+    ]
+  ],
+  "energy": {
+    "n": 443,
+    "mean": 43.63181715575622,
+    "p05": 33.1245,
+    "median": 43.045,
+    "p95": 58.47449999999999
+  },
+  "within_sd": {
+    "pooled": 0.03789356117461942,
+    "median": 0.028500877179483554,
+    "p90": 0.05572859804578389,
+    "min": 0.004098780306383897,
+    "n_zero_sd": 0
+  },
+  "s_max": 0.028500877179483554,
+  "resolution_g": 0.001,
+  "resolution_over_pooled_sd": 0.026389707617920748,
+  "distinct_steps_in_6sd": 227.36136704771653,
+  "capability_design_space": {
+    "assumed_spec": [
+      5.595,
+      5.694999999999999
+    ],
+    "n_parts": 2570,
+    "mean": 5.676491171875,
+    "sd_overall": 0.25966435963397155,
+    "Ppk": 0.023759939114080288,
+    "share_parts_in_spec": 0.13463035019455252
+  },
+  "batch_cpk": {
+    "share_ge_1.33": 0.0,
+    "share_mean_in_spec": 0.14007782101167315,
+    "n_mean_in_spec": 72
+  },
+  "saturation_weight_p90": 5.9856799999999994
+}

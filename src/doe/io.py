@@ -33,9 +33,18 @@ def _read_raw() -> pd.DataFrame:
 
 
 def add_derived(frame: pd.DataFrame) -> pd.DataFrame:
-    """Per-batch weight mean, SD (ddof=1), part count and ln(SD) from P1..P5."""
+    """Recording-error cleaning, then per-batch weight mean, SD (ddof=1), part count and ln(SD).
+
+    Rules fixed in docs/phases/measure.md:
+    - a part more than PART_GROSS_DEV from its batch median is set to missing (``n_gross_parts``)
+    - ``energy_clean`` drops energy above ENERGY_RATIO x the median of G batches
+    """
     out = frame.copy()
-    weights = out[config.WEIGHT_COLS].astype(float)
+    raw = out[config.WEIGHT_COLS].astype(float)
+    gross = raw.sub(raw.median(axis=1), axis=0).abs() > config.PART_GROSS_DEV
+    out["n_gross_parts"] = gross.sum(axis=1)
+    weights = raw.mask(gross)
+    out[config.WEIGHT_COLS] = weights
     out["n_parts"] = weights.notna().sum(axis=1)
     out["w_mean"] = weights.mean(axis=1)
     out["w_sd"] = weights.std(axis=1, ddof=1)
@@ -43,6 +52,10 @@ def add_derived(frame: pd.DataFrame) -> pd.DataFrame:
     out["ln_s"] = np.log(sd.where(sd > 0))
     out["is_G"] = (out["label_viability"] == "G").astype(int)
     out["label_ord"] = out["label_viability"].map({"R": 0, "Y": 1, "G": 2})
+    if "energy" in out.columns:
+        e_g = out.loc[out["is_G"] == 1, "energy"].dropna()
+        limit = config.ENERGY_RATIO * e_g.median()
+        out["energy_clean"] = out["energy"].where(out["energy"] <= limit)
     return out
 
 

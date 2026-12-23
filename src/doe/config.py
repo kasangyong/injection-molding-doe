@@ -46,6 +46,9 @@ LABEL_KO = {
 WEIGHT_COLS = [f"P{i}_weight" for i in range(1, 6)]
 CYCLE_CONST = 15.66  # cycle_time = 15.66 + tinj + th (sister record 23684263)
 
+PART_GROSS_DEV = 0.5  # g; a part this far from its batch median is a recording error (measure.md)
+ENERGY_RATIO = 3.0  # energy above RATIO x median of G batches is a recording error; cycle time varies only 17%
+
 TARGET_WEIGHT = 5.645  # g, authors' definition (sister record 23684263)
 DELTA = 0.05  # g, assumed tolerance around the target (no specification exists)
 P_CONF_MIN = 0.80  # operating window threshold on probability of conformance
