@@ -1,0 +1,9 @@
+# Streamlit Community Cloud installs these for app/dashboard.py
+pandas>=2.2
+numpy>=2.0
+scipy>=1.13
+statsmodels>=0.14
+scikit-learn>=1.5
+matplotlib>=3.9
+streamlit>=1.69
+plotly>=6.0

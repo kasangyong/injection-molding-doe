@@ -11,12 +11,13 @@
 - **공정능력:** 같은 조건 배치 간 SD 0.033 g. ±0.05 g 공차(가정)에서 배치 평균 기준 Cpk 최대 0.50. 인자 최적화만으로는 1.33에 도달하기 어렵다
 - **권장:** 시작 조건(Tinj 185 °C, tinj 0.625 s, Pinj 35 bar, Ph 10 bar, Bp 30 bar, th 4 s)에서 무게를 재고 보압으로 재조정하는 절차
 
-전체 내용: [docs/final-report.md](docs/final-report.md)
+전체 내용: [docs/final-report.md](docs/final-report.md) · 한 장 요약: [docs/a3-report.md](docs/a3-report.md)
 
 ## 문서
 
 | 문서 | 내용 |
 |---|---|
+| [docs/a3-report.md](docs/a3-report.md) | A3 과제 완료 보고 (한 장) |
 | [docs/design/2026-12-23-plan.md](docs/design/2026-12-23-plan.md) | 분석 계획과 변경 기록 |
 | [docs/phases/define.md](docs/phases/define.md) | 차터, SIPOC, CTQ |
 | [docs/phases/measure.md](docs/phases/measure.md) | 데이터 점검, 측정 해상도, 기준선 |
@@ -25,6 +26,24 @@
 | [docs/phases/validate.md](docs/phases/validate.md) | 판정 결과와 사후 탐색 |
 | [docs/phases/control.md](docs/phases/control.md) | 관리 계획, 다음 실험 |
 | [docs/appendix-minitab.md](docs/appendix-minitab.md) | Minitab 대조 절차 |
+
+## 대시보드
+
+```bash
+.venv/Scripts/python -m pip install -e ".[dashboard]"
+streamlit run app/dashboard.py
+```
+
+| 화면 | 용도 |
+|---|---|
+| 개요 · 요인 효과 · 검증 결과 | 결과 보고 (커밋된 표만 읽음) |
+| 조건 시뮬레이터 | 조건별 P(G)·무게·에너지 예측, 인자별 프로파일러 |
+| 운전 창 지도 | 두 인자를 동시에 움직일 때의 무게 편차와 P(G) = 0.9 경계 |
+| 시작 보정 계산기 | 첫 3배치 평균으로 보압 조정량 계산 |
+| I-MR 관리도 | 배치 평균 무게 입력(CSV 또는 표), 판정 규칙 1~3, Cpk/Ppk |
+
+- 모형 화면은 `data/raw/Dataset.csv`가 없으면 Zenodo에서 한 번 받아 md5를 확인한다. 처음 모형 적합에 약 30초 걸린다
+- Streamlit Community Cloud에 이 저장소를 연결하면 그대로 배포된다. 메인 파일은 `app/dashboard.py`, 의존성은 `requirements.txt`
 
 ## 재현
 
@@ -50,7 +69,8 @@ pytest && ruff check . && mypy
 ## 구조
 
 ```
-src/doe/        config, io(검증 잠금 로더), design, models, fit, optimize, plotting
+src/doe/        config, io(검증 잠금 로더), design, models, fit, optimize, spc, plotting
+app/            Streamlit 대시보드
 scripts/        단계별 실행 스크립트
 tests/          로더 잠금, 설계 구조, 모형, NIST 2³ 대조
 docs/           계획, 단계별 문서, 최종 보고서
