@@ -1,0 +1,128 @@
+{
+  "written": "2026-12-23",
+  "analysis_commit": "f1808cc43d0c9834e75386e4e7a0f5eff7422b91",
+  "note": "Fixed before any validation batch (769-1000) is opened. run_validate.py runs once against this file.",
+  "exposure": "Rows 998-1000 were printed once during file inspection (all G, weight means 5.29-5.99 g). Not used for any analysis choice.",
+  "models": {
+    "terms": {
+      "w_mean": [
+        "Tinj",
+        "tinj",
+        "Pinj",
+        "Ph",
+        "Tinj^2",
+        "tinj^2",
+        "Pinj^2",
+        "Ph^2",
+        "Tinj:tinj",
+        "Tinj:Ph",
+        "tinj:Pinj",
+        "tinj:Ph",
+        "Pinj:Ph"
+      ],
+      "ln_s": [
+        "Tinj",
+        "tinj",
+        "Pinj",
+        "Ph",
+        "th",
+        "tinj^2",
+        "Tinj:Ph",
+        "tinj:Pinj",
+        "tinj:Ph",
+        "Pinj:th"
+      ],
+      "energy_clean": [
+        "Tinj",
+        "tinj",
+        "Ph",
+        "th",
+        "Tinj^2",
+        "Ph^2",
+        "tinj:Ph"
+      ]
+    },
+    "gp_w_kernel": "1.58**2 * Matern(length_scale=[2.35, 1.59, 1.6, 2.29, 100, 100], nu=2.5) + WhiteKernel(noise_level=0.0162)",
+    "logit_C": 3.0,
+    "s_max": 0.028500877179483554,
+    "bounds": {
+      "s_low": 0.014757727990837292,
+      "s_max": 0.028500877179483554,
+      "e_low": 33.1245,
+      "e_high": 58.47449999999999
+    }
+  },
+  "window_rule": "p_G >= 0.9 and |w_mu - 5.645| <= 0.05 and exp(ls_mu) <= s_max, predictions at the batch settings",
+  "V1": {
+    "metric": "RMSE of w_mean on validation G batches",
+    "threshold": 0.13341841744263713,
+    "cv_rmse": 0.08894561162842475,
+    "pass_if": "rmse <= threshold",
+    "undecidable_if": "n_G_with_weight < 20"
+  },
+  "V2": {
+    "metric": "AUC of P(G) on all validation batches",
+    "threshold": 0.85,
+    "pass_if": "auc >= threshold",
+    "undecidable_if": "n_G < 10 or n_notG < 10"
+  },
+  "V3": {
+    "metric": "coverage of 95% prediction intervals of w_mean (reduced RSM)",
+    "nominal": 0.95,
+    "pass_if": "|coverage - 0.95| <= 2*sqrt(0.95*0.05/n)",
+    "undecidable_if": "n_G_with_weight < 20"
+  },
+  "V3b": {
+    "metric": "coverage of 90% conformal intervals (pred +/- q90)",
+    "q90": 0.14693185735720427,
+    "nominal": 0.9,
+    "pass_if": "|coverage - 0.90| <= 2*sqrt(0.9*0.1/n)",
+    "undecidable_if": "n_G_with_weight < 20",
+    "role": "supplementary"
+  },
+  "V4": {
+    "metric": "G rate inside vs outside the overlaid-contour window",
+    "test": "Fisher exact, one-sided (inside > outside)",
+    "pass_if": "p < 0.05",
+    "undecidable_if": "n_inside < 10 or n_outside < 10"
+  },
+  "V1g": {
+    "metric": "RMSE of w_mean on validation G batches, GP model",
+    "role": "supplementary",
+    "threshold": 0.059746089377632094,
+    "cv_rmse": 0.03983072625175473,
+    "pass_if": "rmse <= threshold",
+    "undecidable_if": "n_G_with_weight < 20"
+  },
+  "V4g": {
+    "metric": "G rate inside vs outside the window built with the GP weight model",
+    "role": "supplementary",
+    "test": "Fisher exact, one-sided (inside > outside)",
+    "pass_if": "p < 0.05",
+    "undecidable_if": "n_inside < 10 or n_outside < 10"
+  },
+  "V6": {
+    "metric": "share of validation batches inside the RSM window whose measured weight mean is within 5.645 +/- 0.05 and label is G",
+    "role": "supplementary, descriptive (no threshold)"
+  },
+  "V7": {
+    "metric": "among validation G batches with weight: share with measured weight mean within 5.645 +/- 0.05, inside vs outside the RSM window",
+    "role": "supplementary",
+    "test": "Fisher exact, one-sided (inside > outside)",
+    "pass_if": "p < 0.05",
+    "undecidable_if": "n_inside < 10 or n_outside < 10"
+  },
+  "V5": {
+    "metric": "RMSE of energy_clean on validation G batches",
+    "threshold": 11.893774237443859,
+    "cv_rmse": 7.929182824962573,
+    "pass_if": "rmse <= threshold",
+    "undecidable_if": "n_G_with_energy < 20"
+  },
+  "supplementary": [
+    "GP RMSE for w_mean and energy",
+    "results restricted to batches inside the design range",
+    "ln_s RMSE"
+  ],
+  "data_rules": "Same loader and cleaning rules as the analysis (io.add_derived); energy outlier limit recomputed on validation G batches by the same 3x-median rule"
+}

@@ -210,3 +210,47 @@ def conformal_quantile(abs_resid: np.ndarray, alpha: float) -> float:
         return float("inf")
     return float(np.sort(abs_resid)[k - 1])
 
+
+
+# ---------------------------------------------------------------- model reduction
+
+
+def _removable(terms: list[str]) -> list[str]:
+    """Terms whose removal keeps the model hierarchical."""
+    out = []
+    for t in terms:
+        if t.endswith("^2") or ":" in t:
+            out.append(t)
+            continue
+        parents = [u for u in terms if u != t and (u == f"{t}^2" or t in u.split(":"))]
+        if not parents:
+            out.append(t)
+    return out
+
+
+def backward_eliminate(coded: pd.DataFrame, y: pd.Series, terms: list[str], alpha: float = 0.05) -> list[str]:
+    """Hierarchical backward elimination (Minitab style): drop the largest p > alpha among removable terms."""
+    current = list(terms)
+    while True:
+        fit = fit_ols(coded, y, current)
+        cand = _removable(current)
+        pvals = fit.pvalues[cand]
+        worst = pvals.idxmax()
+        if pvals[worst] <= alpha:
+            return current
+        current.remove(worst)
+
+
+def model_summary(fit: sm.regression.linear_model.RegressionResultsWrapper) -> dict[str, float]:
+    """S, R-sq, R-sq(adj) and R-sq(pred) as Minitab reports them."""
+    infl = fit.get_influence()
+    press = float(np.sum((fit.resid / (1 - infl.hat_matrix_diag)) ** 2))
+    sst = float(np.sum((fit.model.endog - fit.model.endog.mean()) ** 2))
+    return {
+        "n": int(fit.nobs),
+        "terms": int(fit.df_model),
+        "S": float(np.sqrt(fit.scale)),
+        "R2": float(fit.rsquared),
+        "R2_adj": float(fit.rsquared_adj),
+        "R2_pred": 1 - press / sst,
+    }

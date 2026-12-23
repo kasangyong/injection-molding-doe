@@ -1,0 +1,284 @@
+{
+  "bounds": {
+    "s_low": 0.014757727990837292,
+    "s_max": 0.028500877179483554,
+    "e_low": 33.1245,
+    "e_high": 58.47449999999999
+  },
+  "grid_points": 257049,
+  "window_share": 0.04915794264906691,
+  "window_points": 12636,
+  "prob_window_share": 0.0,
+  "prob_window_points": 0,
+  "prob_window_inside_window_share": 0.0,
+  "max_p_conf": 0.34586124544311,
+  "gp": {
+    "window_share": 0.045742251477344786,
+    "window_points": 11758,
+    "agreement_with_rsm_window": 0.9541021361685904,
+    "both_windows_points": 6298,
+    "max_p_conf": 0.6433424835485834,
+    "prob_window_points": 0,
+    "optimum": {
+      "Tinj": 195.0,
+      "tinj": 2.0,
+      "Pinj": 20.0,
+      "Ph": 20.0,
+      "Bp": 22.5,
+      "th": 6.0,
+      "p_G": 0.9788774981159649,
+      "w_mu_gp": 5.6449989484486665,
+      "w_sd_gp": 0.04302012919750034,
+      "w_mu": 5.600483004428657,
+      "s_pred": 0.018438753352348368,
+      "e_mu": 42.66036777275367,
+      "D_gp": 0.8220825244592593,
+      "p_conf_gp": 0.5998132682726598
+    }
+  },
+  "optimum": {
+    "Tinj": 180.0,
+    "tinj": 0.5,
+    "Pinj": 32.5,
+    "Ph": 9.999999999999998,
+    "Bp": 15.0,
+    "th": 4.0,
+    "p_G": 0.9900593360367914,
+    "w_mu": 5.644793910245472,
+    "w_sd": 0.08894977267042638,
+    "s_pred": 0.021834335055580103,
+    "e_mu": 36.31461404539975,
+    "D": 0.8061252746978002,
+    "d_G": 1.0,
+    "d_w": 0.9958782049094452,
+    "d_s": 0.4850811144079652,
+    "d_E": 0.8741572368678598,
+    "p_conf": 0.29730881395870945,
+    "in_window": true,
+    "cycle_time": 20.16
+  },
+  "robustness": {
+    "mean_D": 0.18054800556501704,
+    "corners": 64,
+    "share_in_window": 0.3125,
+    "min_D": 0.0,
+    "min_p_G": 0.9749780129285235,
+    "w_range": [
+      5.46639467920601,
+      5.7697842064208835
+    ],
+    "min_p_conf": 0.04509405879383513
+  },
+  "robust_candidates_max_D_worst": 0.0,
+  "robust_optimum": {
+    "Tinj": 180.0,
+    "tinj": 2.0,
+    "Pinj": 22.499999999999996,
+    "Ph": 27.5,
+    "Bp": 15.0,
+    "th": 6.0,
+    "p_G": 0.8887139854603906,
+    "w_mu": 5.65054087877064,
+    "w_mu_gp": 5.609409400827166,
+    "s_pred": 0.02146378015390798,
+    "e_mu": 41.57130878732167,
+    "D": 0.7156103863506676,
+    "D_worst": 0.0,
+    "D_mean": 0.38427548378011056,
+    "p_conf": 0.27066240591157426,
+    "p_conf_gp": 0.3692219913603564,
+    "in_window": false,
+    "in_window_gp": false
+  },
+  "consensus_optimum": {
+    "Tinj": 185.0,
+    "tinj": 0.625,
+    "Pinj": 35.0,
+    "Ph": 9.999999999999998,
+    "Bp": 30.0,
+    "th": 4.0,
+    "p_G": 0.9919051643183915,
+    "w_mu": 5.64421862648105,
+    "w_mu_gp": 5.645775855539499,
+    "s_pred": 0.022595012196657403,
+    "e_mu": 37.50942716731704,
+    "D": 0.7690751655130155,
+    "D_gp": 0.7690967201705675,
+    "D_min": 0.7690751655130155,
+    "p_conf": 0.28871902948562544,
+    "p_conf_gp": 0.48586456757638674
+  },
+  "window_ranges": {
+    "Tinj": {
+      "min": 180.0,
+      "max": 240.0,
+      "share_by_value": {
+        "180": 0.06089111414555202,
+        "185": 0.07530470844080311,
+        "190": 0.08243564456582209,
+        "195": 0.08304253274667475,
+        "200": 0.07570930056137157,
+        "205": 0.061902594446973144,
+        "210": 0.046780963940727255,
+        "215": 0.0366155869114449,
+        "220": 0.032519091690689325,
+        "225": 0.026450209882162543,
+        "230": 0.022505436706620138,
+        "235": 0.018965255651646185,
+        "240": 0.015930814747382796
+      }
+    },
+    "tinj": {
+      "min": 0.5,
+      "max": 2.0,
+      "share_by_value": {
+        "0.5": 0.03530066251959743,
+        "0.625": 0.03787993728822131,
+        "0.75": 0.033125979871542005,
+        "0.875": 0.029332928741212766,
+        "1": 0.02306175087240176,
+        "1.125": 0.016234258837809133,
+        "1.25": 0.015930814747382796,
+        "1.375": 0.025438729580741413,
+        "1.5": 0.03879026955950033,
+        "1.625": 0.06812319830071309,
+        "1.75": 0.0989227734789865,
+        "1.875": 0.11080766702068477,
+        "2": 0.10610428361907652
+      }
+    },
+    "Pinj": {
+      "min": 9.999999999999998,
+      "max": 35.0,
+      "share_by_value": {
+        "5": 0.0,
+        "7.5": 0.0,
+        "10": 0.0009609062863500733,
+        "12.5": 0.02260658473676225,
+        "15": 0.03439033024831841,
+        "17.5": 0.04769129621200627,
+        "20": 0.05982905982905983,
+        "22.5": 0.07135993526526072,
+        "25": 0.07646791078743742,
+        "27.5": 0.08177818236989835,
+        "30": 0.08162646032468518,
+        "32.5": 0.08587467759065393,
+        "35": 0.07646791078743742
+      }
+    },
+    "Ph": {
+      "min": 5.0,
+      "max": 35.0,
+      "share_by_value": {
+        "5": 0.008041268396297981,
+        "7.5": 0.014110150204824761,
+        "10": 0.035351236534668484,
+        "12.5": 0.06716229201436302,
+        "15": 0.08734132402771456,
+        "17.5": 0.10145147423253932,
+        "20": 0.09998482779547868,
+        "22.5": 0.0864815657715066,
+        "25": 0.06316694482374956,
+        "27.5": 0.04061093410205836,
+        "30": 0.021544530420270065,
+        "32.5": 0.00965963687857179,
+        "35": 0.004147069235826632
+      }
+    },
+    "Bp": {
+      "min": 15.0,
+      "max": 30.0,
+      "share_by_value": {
+        "15": 0.04902956245696346,
+        "22.5": 0.04923963913495093,
+        "30": 0.04920462635528634
+      }
+    },
+    "th": {
+      "min": 4.0,
+      "max": 6.0,
+      "share_by_value": {
+        "4": 0.03670506401503215,
+        "5": 0.045901754140261194,
+        "6": 0.06486700979190738
+      }
+    }
+  },
+  "capability_at_optimum": {
+    "Cpk_within_predicted": 0.760177492906163,
+    "sd_between_batch_rsm": 0.08755193752211224,
+    "note": "within = predicted part-to-part SD at the optimum; between = residual SD of batch means (RSM S)"
+  },
+  "contour_axes": [
+    "Ph",
+    "Tinj"
+  ],
+  "criteria": {
+    "V1": {
+      "metric": "RMSE of w_mean on validation G batches",
+      "threshold": 0.13341841744263713,
+      "cv_rmse": 0.08894561162842475,
+      "pass_if": "rmse <= threshold",
+      "undecidable_if": "n_G_with_weight < 20"
+    },
+    "V2": {
+      "metric": "AUC of P(G) on all validation batches",
+      "threshold": 0.85,
+      "pass_if": "auc >= threshold",
+      "undecidable_if": "n_G < 10 or n_notG < 10"
+    },
+    "V3": {
+      "metric": "coverage of 95% prediction intervals of w_mean (reduced RSM)",
+      "nominal": 0.95,
+      "pass_if": "|coverage - 0.95| <= 2*sqrt(0.95*0.05/n)",
+      "undecidable_if": "n_G_with_weight < 20"
+    },
+    "V3b": {
+      "metric": "coverage of 90% conformal intervals (pred +/- q90)",
+      "q90": 0.14693185735720427,
+      "nominal": 0.9,
+      "pass_if": "|coverage - 0.90| <= 2*sqrt(0.9*0.1/n)",
+      "undecidable_if": "n_G_with_weight < 20",
+      "role": "supplementary"
+    },
+    "V4": {
+      "metric": "G rate inside vs outside the overlaid-contour window",
+      "test": "Fisher exact, one-sided (inside > outside)",
+      "pass_if": "p < 0.05",
+      "undecidable_if": "n_inside < 10 or n_outside < 10"
+    },
+    "V1g": {
+      "metric": "RMSE of w_mean on validation G batches, GP model",
+      "role": "supplementary",
+      "threshold": 0.059746089377632094,
+      "cv_rmse": 0.03983072625175473,
+      "pass_if": "rmse <= threshold",
+      "undecidable_if": "n_G_with_weight < 20"
+    },
+    "V4g": {
+      "metric": "G rate inside vs outside the window built with the GP weight model",
+      "role": "supplementary",
+      "test": "Fisher exact, one-sided (inside > outside)",
+      "pass_if": "p < 0.05",
+      "undecidable_if": "n_inside < 10 or n_outside < 10"
+    },
+    "V6": {
+      "metric": "share of validation batches inside the RSM window whose measured weight mean is within 5.645 +/- 0.05 and label is G",
+      "role": "supplementary, descriptive (no threshold)"
+    },
+    "V7": {
+      "metric": "among validation G batches with weight: share with measured weight mean within 5.645 +/- 0.05, inside vs outside the RSM window",
+      "role": "supplementary",
+      "test": "Fisher exact, one-sided (inside > outside)",
+      "pass_if": "p < 0.05",
+      "undecidable_if": "n_inside < 10 or n_outside < 10"
+    },
+    "V5": {
+      "metric": "RMSE of energy_clean on validation G batches",
+      "threshold": 11.893774237443859,
+      "cv_rmse": 7.929182824962573,
+      "pass_if": "rmse <= threshold",
+      "undecidable_if": "n_G_with_energy < 20"
+    }
+  }
+}
