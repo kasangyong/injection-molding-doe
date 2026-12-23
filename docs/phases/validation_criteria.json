@@ -1,7 +1,7 @@
 {
   "written": "2026-12-23",
-  "analysis_commit": "70ff6fe8f809b640d9135e895f59291d65bed2a5",
-  "analysis_code_clean_at_commit": false,
+  "analysis_commit": "b1438c92ee87cb86ea8581350fca2b2a1627a30e",
+  "analysis_code_clean_at_commit": true,
   "note": "Fixed before any validation batch (769-1000) is opened. run_validate.py runs once against this file.",
   "exposure": "Rows 998-1000 were printed once during file inspection (all G, weight means 5.29-5.99 g). Not used for any analysis choice.",
   "models": {
