@@ -16,6 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["ruff", "pytest", "mypy", "pandas-stubs"]
 dashboard = ["streamlit>=1.69", "plotly>=6.0"]
+cad = ["gmsh>=4.11"]
 
 [build-system]
 requires = ["setuptools>=68"]

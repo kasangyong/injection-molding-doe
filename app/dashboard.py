@@ -459,6 +459,20 @@ def page_validation() -> None:
     verdict_table(VERDICTS)
     with st.expander("보조 판정"):
         verdict_table(SECONDARY)
+    with st.expander("사후 분석: V3가 실패한 원인 (판정은 실패 그대로)"):
+        ph = summary("reports/tables/v3_posthoc.json")
+        k = {r["k"]: r for r in ph["startup_shift_from_k_batches"]}
+        st.dataframe(pd.DataFrame([
+            {"계산": "등록한 구간 (판정 대상)", "포함률": f"{ph['coverage_as_registered']:.3f}", "비고": "실패"},
+            {"계산": f"평균 치우침 {ph['mean_shift_g']:+.3f} g를 뺀 경우", "포함률": f"{ph['coverage_after_removing_mean_shift_in_sample']:.3f}",
+             "비고": "같은 데이터로 추정·채점한 진단용 값"},
+            {"계산": "3배치로 치우침 추정 후 나머지에 적용", "포함률": f"{k[3]['median']:.3f}",
+             "비고": f"중앙값. 기준 범위 안 {k[3]['share_in_band']:.0%}"},
+            {"계산": "10배치로 치우침 추정 후 나머지에 적용", "포함률": f"{k[10]['median']:.3f}",
+             "비고": f"중앙값. 기준 범위 안 {k[10]['share_in_band']:.0%}"},
+        ]), hide_index=True, width="stretch")  # fmt: skip
+        st.caption("구간 폭은 대체로 맞았고 중심이 어긋난 것이 주된 원인으로 보입니다. 판정 뒤 같은 데이터로 한 계산이라 성능 주장에 쓰지 않습니다. "
+                   "확인하려면 새 확인 실험이 필요합니다.")  # fmt: skip
 
     st.subheader("예측 무게와 실제 무게 (검증 G 배치)")
     pr = table("validate_predictions.csv")
@@ -489,7 +503,7 @@ def page_startup() -> None:
     st.title("시작 보정 계산기")
     slot = st.container()
     st.markdown(
-        "권장 시작 조건으로 3사이클 버린 뒤 5사이클(부품 10개)짜리 배치를 **3배치** 만들고 배치 평균 무게를 넣으세요. "
+        "권장 시작 조건으로 3사이클 버린 뒤 5샷(원판 10개)짜리 배치를 **3배치** 만들고 배치 평균 무게를 넣으세요. "
         f"3배치 평균이 목표에서 **±{spc.ADJ_THRESHOLD} g**를 넘게 벗어나면 보압으로 보정합니다."
     )
     c = st.columns(4)

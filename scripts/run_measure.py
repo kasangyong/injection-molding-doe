@@ -93,7 +93,7 @@ out["distinct_steps_in_6sd"] = 6 * pooled / resolution
 
 # ---------------------------------------------------------------- capability with an assumed spec
 lsl, usl = config.TARGET_WEIGHT - config.DELTA, config.TARGET_WEIGHT + config.DELTA
-parts = g[config.WEIGHT_COLS].stack().astype(float)
+parts = g[config.WEIGHT_COLS].stack().dropna().astype(float)  # pandas 3 keeps NaN in stack()
 mu, s_overall = float(parts.mean()), float(parts.std(ddof=1))
 out["capability_design_space"] = {
     "assumed_spec": [lsl, usl],
@@ -155,10 +155,10 @@ fig, ax = plt.subplots(figsize=(6.8, 3.4))
 ax.hist(sd * 1000, bins=40, color=plotting.SERIES[1], alpha=0.85)
 ax.axvline(resolution * 1000, color=plotting.TEXT, lw=1.2, ls="--")
 ax.text(resolution * 1000, ax.get_ylim()[1] * 0.92, " 저울 분해능 1 mg", fontsize=8.5, color=plotting.TEXT)
-ax.set_xlabel("배치 안 부품 5개 표준편차 (mg)")
+ax.set_xlabel("배치 안 5샷 표준편차 (mg)")
 ax.set_ylabel("배치 수")
 plotting.headline(fig, f"배치 안 산포(합동 {pooled * 1000:.1f} mg)는 저울 분해능의 {pooled / resolution:.0f}배",
-                  "G 배치, 부품 5개 표준편차. 측정 오차·부품 차이·캐비티 차이가 섞인 값")
+                  "G 배치, 5샷 표준편차(샷 = 원판 2개 + 러너). 측정 오차와 샷 간 차이가 섞인 값")
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "measure_within_sd.png")
 

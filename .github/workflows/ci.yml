@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,dashboard]"
+      - name: Download dataset (Zenodo 20309380, CC BY 4.0) and check md5
+        run: |
+          mkdir -p data/raw
+          curl -sSL -o data/raw/Dataset.csv "https://zenodo.org/records/20309380/files/Dataset.csv?download=1"
+          echo "59bd6dacadbabc8de01eb2d73f36179a  data/raw/Dataset.csv" | md5sum -c -
+      - name: Lint
+        run: ruff check .
+      - name: Type check
+        run: mypy src app/dashboard.py
+      - name: Tests (validation batches stay locked on a fresh checkout)
+        run: pytest -q

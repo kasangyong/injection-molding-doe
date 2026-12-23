@@ -1,13 +1,16 @@
 # 사출 성형 DOE: 성형 가능성·무게·에너지 최적화와 사전 등록 검증
 
+[![CI](https://github.com/kasangyong/injection-molding-doe/actions/workflows/ci.yml/badge.svg)](https://github.com/kasangyong/injection-molding-doe/actions/workflows/ci.yml)
+
 공개 사출 성형 실험 데이터(PP 부품, 인자 6개, 1,000배치)로 6시그마 DMAIC를 진행했다. 앞 768배치(혼합 수준 완전 요인 배치)로 모형과 운전 조건을 정하고, 뒤 232배치는 판정 기준을 먼저 커밋한 뒤 한 번만 열어 검증했다.
 
 ## 결과 한눈에
 
 - **무게를 정하는 인자:** 보압 > 사출 온도 > 사출 시간 > 사출 압력. 배압·보압 시간은 효과 없음
 - **성형 가능성:** 사출 압력과 온도로 거의 완벽하게 예측된다(검증 AUC 0.985)
-- **검증:** 주 판정 5개 중 4개 통과. 95% 예측 구간 포함률은 0.910으로 근소하게 실패
+- **검증:** 주 판정 5개 중 4개 통과. 95% 예측 구간 포함률은 0.910으로 근소하게 실패. 사후 진단(같은 데이터)으로는 구간 폭보다 0.07 g 치우침이 주된 원인으로 보인다(판정은 실패 그대로)
 - **핵심 발견:** 검증 배치가 예측보다 평균 0.07 g 무거웠다(회차 이동인지 보간 편향인지는 구분 불가). 운전 창은 성형 가능성은 맞혔지만 무게 ±0.05 g 공차는 맞히지 못했다
+- **무게 정의와 CAD:** 무게 1개는 샷 1회(원판 2개 + 러너·스프루)다. CAD 부피 × PP 밀도는 5.17 g로 목표 5.645 g보다 가볍다. CAD 공급계가 일부만 들어 있는 것으로 보여(가설) 목표를 CAD로 독립 확인하지는 못했다
 - **공정능력:** 같은 조건 배치 간 SD 0.033 g. ±0.05 g 공차(가정)에서 배치 평균 기준 Cpk 최대 0.50. 인자 최적화만으로는 1.33에 도달하기 어렵다
 - **권장:** 시작 조건(Tinj 185 °C, tinj 0.625 s, Pinj 35 bar, Ph 10 bar, Bp 30 bar, th 4 s)에서 무게를 재고 보압으로 재조정하는 절차
 
@@ -62,11 +65,13 @@ python scripts/run_improve.py
 python scripts/run_lack_of_fit.py
 python scripts/run_control.py
 python scripts/run_minitab.py
+python scripts/run_cad.py            # CAD 대조: pip install -e ".[cad]" 필요, STEP 파일은 자동으로 받음
 pytest && ruff check . && mypy
 ```
 
 - `scripts/run_validate.py`는 이미 한 번 실행됐다. 결과는 `reports/validation_result.json`에 있고, 스크립트는 다시 실행되지 않게 막혀 있다(`--dry-run`은 분석 배치로만 돈다). 새로 받은 저장소에서는 `reports/validation_unlock`이 없으므로 검증 배치가 잠긴 상태로 시작한다
-- 사후 탐색: `python scripts/run_validate_explore.py` (검증 결과 파일 필요)
+- 사후 탐색: `python scripts/run_validate_explore.py`, `python scripts/run_v3_posthoc.py` (검증 결과 파일 필요, 판정은 바꾸지 않음)
+- CI(GitHub Actions)가 push마다 원자료를 받아 md5를 확인한 뒤 ruff, mypy, pytest(대시보드 화면 실행 포함)를 돌린다
 
 ## 구조
 
