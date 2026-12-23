@@ -9,3 +9,4 @@ data/interim/
 reports/validation_unlock
 *.egg-info/
 reports/tables/improve_grid.csv.gz
+*_stdout.txt
