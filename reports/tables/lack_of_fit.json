@@ -1,5 +1,11 @@
 {
   "w_mean": {
+    "cell_factors": [
+      "Tinj",
+      "tinj",
+      "Pinj",
+      "Ph"
+    ],
     "n": 513,
     "cells": 132,
     "df_pure_error": 381,
@@ -11,26 +17,39 @@
     "share_of_resid_ss_from_lof": 0.8912578740697964
   },
   "ln_s": {
+    "cell_factors": [
+      "Tinj",
+      "tinj",
+      "Pinj",
+      "Ph",
+      "th"
+    ],
     "n": 513,
-    "cells": 132,
-    "df_pure_error": 381,
-    "sd_pure_error": 0.47661372627942206,
-    "df_lack_of_fit": 121,
-    "F_lof": 1.207731423898617,
-    "p_lof": 0.09285118059406865,
+    "cells": 262,
+    "df_pure_error": 251,
+    "sd_pure_error": 0.4665084018650437,
+    "df_lack_of_fit": 251,
+    "F_lof": 1.1921117852074095,
+    "p_lof": 0.0823044580853745,
     "sd_rsm_residual": 0.4884001857780374,
-    "share_of_resid_ss_from_lof": 0.2772256879993958
+    "share_of_resid_ss_from_lof": 0.5438188842612405
   },
   "energy_clean": {
+    "cell_factors": [
+      "Tinj",
+      "tinj",
+      "Ph",
+      "th"
+    ],
     "n": 443,
-    "cells": 118,
-    "df_pure_error": 325,
-    "sd_pure_error": 7.5592474446526206,
-    "df_lack_of_fit": 110,
-    "F_lof": 1.3006292105866548,
-    "p_lof": 0.04060697456762096,
+    "cells": 93,
+    "df_pure_error": 350,
+    "sd_pure_error": 7.984480384142847,
+    "df_lack_of_fit": 85,
+    "F_lof": 0.8181234418419675,
+    "p_lof": 0.867241520197654,
     "sd_rsm_residual": 7.841316283035228,
-    "share_of_resid_ss_from_lof": 0.3056582427142916
+    "share_of_resid_ss_from_lof": 0.165753946973762
   },
   "max_p_within_tol_if_model_perfect": 0.86978990627895
 }
