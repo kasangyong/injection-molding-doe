@@ -1,0 +1,118 @@
+{
+  "sensitivity_consensus": [
+    {
+      "point": "consensus",
+      "model": "RSM",
+      "factor": "Tinj",
+      "unit": "°C",
+      "slope_g_per_unit": 0.00643552672546343,
+      "allowed_dev_for_quarter_tol": 1.9423429554788867
+    },
+    {
+      "point": "consensus",
+      "model": "GP",
+      "factor": "Tinj",
+      "unit": "°C",
+      "slope_g_per_unit": 0.010498410609891531,
+      "allowed_dev_for_quarter_tol": 1.1906564207178738
+    },
+    {
+      "point": "consensus",
+      "model": "RSM",
+      "factor": "tinj",
+      "unit": "s",
+      "slope_g_per_unit": -0.44973668196144306,
+      "allowed_dev_for_quarter_tol": 0.02779404149442196
+    },
+    {
+      "point": "consensus",
+      "model": "GP",
+      "factor": "tinj",
+      "unit": "s",
+      "slope_g_per_unit": -0.9290166769515839,
+      "allowed_dev_for_quarter_tol": 0.013455086770903516
+    },
+    {
+      "point": "consensus",
+      "model": "RSM",
+      "factor": "Pinj",
+      "unit": "bar",
+      "slope_g_per_unit": 0.008039496428888045,
+      "allowed_dev_for_quarter_tol": 1.5548237517817884
+    },
+    {
+      "point": "consensus",
+      "model": "GP",
+      "factor": "Pinj",
+      "unit": "bar",
+      "slope_g_per_unit": -0.005914856389654938,
+      "allowed_dev_for_quarter_tol": 2.1133226534227365
+    },
+    {
+      "point": "consensus",
+      "model": "RSM",
+      "factor": "Ph",
+      "unit": "bar",
+      "slope_g_per_unit": 0.021797878027577728,
+      "allowed_dev_for_quarter_tol": 0.5734503140253168
+    },
+    {
+      "point": "consensus",
+      "model": "GP",
+      "factor": "Ph",
+      "unit": "bar",
+      "slope_g_per_unit": 0.008604434002427526,
+      "allowed_dev_for_quarter_tol": 1.452739366293406
+    },
+    {
+      "point": "consensus",
+      "model": "RSM",
+      "factor": "Bp",
+      "unit": "bar",
+      "slope_g_per_unit": 0.0,
+      "allowed_dev_for_quarter_tol": Infinity
+    },
+    {
+      "point": "consensus",
+      "model": "GP",
+      "factor": "Bp",
+      "unit": "bar",
+      "slope_g_per_unit": -2.137816336400531e-05,
+      "allowed_dev_for_quarter_tol": 584.7087884568424
+    },
+    {
+      "point": "consensus",
+      "model": "RSM",
+      "factor": "th",
+      "unit": "s",
+      "slope_g_per_unit": 0.0,
+      "allowed_dev_for_quarter_tol": Infinity
+    },
+    {
+      "point": "consensus",
+      "model": "GP",
+      "factor": "th",
+      "unit": "s",
+      "slope_g_per_unit": -0.0008683369038475767,
+      "allowed_dev_for_quarter_tol": 14.39533428167437
+    }
+  ],
+  "imr_residuals": {
+    "n": 513,
+    "sigma_mr": 0.03776618551641646,
+    "sd_overall": 0.08643329188254047,
+    "ucl_i": 0.11329855654924938,
+    "n_beyond_3sigma": 76,
+    "n_runs_of_9": 14,
+    "ucl_mr": 0.13917504047664553,
+    "n_mr_beyond": 27
+  },
+  "within_sd_reference": {
+    "median": 0.028500877179483554,
+    "p90": 0.05572859804578389
+  },
+  "between_batch_sd": {
+    "rsm": 0.08755193752211224,
+    "gp_cv_rmse": 0.03983072625175473
+  }
+}
