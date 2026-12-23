@@ -286,8 +286,9 @@ D_OF = {"p_G": "d_G", "w_mu": "d_w", "s_pred": "d_s", "e_mu": "d_E"}
 def optimizer_plot(fitted: fit.Fitted, cond: dict[str, float], shift: float) -> None:
     """Minitab response-optimizer layout: one row per response (composite D on top), one column per factor."""
     b = bounds()
-    now = predict_natural(fitted, pd.DataFrame([cond]), shift)
-    now = pd.concat([now, optimize.desirability(now, b)], axis=1).iloc[0]
+    cur = predict_natural(fitted, pd.DataFrame([cond]), shift)
+    cur = pd.concat([cur, optimize.desirability(cur, b)], axis=1)
+    now: dict[str, float] = {str(k): float(v) for k, v in cur.iloc[0].items()}
     fig = make_subplots(rows=len(OPT_ROWS), cols=len(config.FACTORS), shared_xaxes="columns", shared_yaxes="rows",
                         horizontal_spacing=0.022, vertical_spacing=0.025,
                         column_titles=[f"<b>{f}</b> ({config.UNITS[f]})<br>[{cond[f]:g}]" for f in config.FACTORS])  # fmt: skip
