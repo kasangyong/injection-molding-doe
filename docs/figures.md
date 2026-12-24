@@ -161,6 +161,16 @@ Minitab의 잔차 4-in-1과 같은 구성이다. 네 칸 모두 "패턴이 없�
 - 사후 진단이다. V3 판정(실패)은 바뀌지 않는다.
 </details>
 
+![외부 재현 배치 예측 비교](../reports/figures/paper_compare.png)
+
+<details><summary>이 그래프 읽는 법</summary>
+
+- 한 줄이 원 논문 Table 8의 재현 조건 하나다. 저자들이 최적화 뒤 새로 찍은 배치라 이 프로젝트 모형은 본 적이 없다.
+- 검은 ×가 실측, 파란 점이 이 프로젝트 모형 예측(옅은 막대는 95% 예측 구간), 주황 마름모가 논문 모형 예측이다. 회색 띠는 목표 ±0.05 g다.
+- 파란 점이 모두 ×의 왼쪽에 있으면 이 프로젝트 모형이 일관되게 가볍게 예측했다는 뜻이다. 검증 배치에서 본 치우침과 비교해 읽는다.
+- 사후 점검이다. 판정은 바뀌지 않는다(paper-comparison.md).
+</details>
+
 ## Control: 관리 계획
 
 ![I-MR 관리도](../reports/figures/control_imr_residuals.png)

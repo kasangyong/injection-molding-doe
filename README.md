@@ -13,6 +13,7 @@
 - **무게 정의와 CAD:** 무게 1개는 샷 1회(원판 2개 + 러너·스프루)다. CAD 부피 × PP 밀도는 5.17 g로 목표 5.645 g보다 가볍다. CAD 공급계가 일부만 들어 있는 것으로 보여(가설) 목표를 CAD로 독립 확인하지는 못했다
 - **공정능력:** 같은 조건 배치 평균 SD 0.033 g. ±0.05 g 공차(가정)에서 배치 평균 기준 Cpk 최대 0.50. 산포를 나눠 보면 배치 안 흔들림을 0으로 만들어도 배치 간 SD 0.028 g만으로 샷 기준 상한이 0.59라, 인자 최적화만으로는 1.33에 닿지 않는다(배치 간 SD가 조건과 무관하다는 가정 아래)
 - **계산 확인:** 같은 입력 표로 R에서 모형 적합부터 다시 계산해 ANOVA·RSM 숫자 459개가 상대 차이 3×10⁻¹⁰ 이하로 일치했다. 데이터 준비, 최적화, 예측 구간은 대상이 아니다(Minitab 대조는 아직)
+- **원 논문과 비교(사후):** 무게 인자 순서와 좋은 조건의 자리가 저자들의 논문과 같다. 논문이 새로 찍은 재현 배치 7개도 이 프로젝트 모형이 평균 0.076 g 가볍게 예측해, 검증 때와 같은 치우침이 다시 나왔다
 - **다음 단계:** 시작 보정이 작동하는지, 같은 치우침이 다시 나오는지 보는 확인 실험을 사전 등록했다
 - **권장:** 시작 조건(Tinj 185 °C, tinj 0.625 s, Pinj 35 bar, Ph 10 bar, Bp 30 bar, th 4 s)에서 무게를 재고 보압으로 재조정하는 절차
 
@@ -42,8 +43,9 @@
 | [docs/phases/validate.md](docs/phases/validate.md) | 판정 결과와 사후 탐색 |
 | [docs/phases/control.md](docs/phases/control.md) | 관리 계획, 공차 민감도, 산포 분해, 다음 실험 |
 | [docs/phases/confirmation-protocol.md](docs/phases/confirmation-protocol.md) | 확인 실험 사전 등록 |
+| [docs/phases/paper-comparison.md](docs/phases/paper-comparison.md) | 원 논문과 비교, 외부 재현 배치 7개 점검 |
 | [docs/appendix-minitab.md](docs/appendix-minitab.md) | Minitab 대조 절차, R 교차 검증 결과 |
-| [docs/figures.md](docs/figures.md) | 그림 모음(대표 18장, 같은 형식 5장은 파일명 안내)과 그래프 읽는 법 |
+| [docs/figures.md](docs/figures.md) | 그림 모음(대표 19장, 같은 형식 5장은 파일명 안내)과 그래프 읽는 법 |
 
 ## 대시보드
 
@@ -91,6 +93,7 @@ python scripts/run_dispersion.py     # 산포 분해
 python scripts/run_crosscheck.py     # R 교차 검증: R과 car 패키지 필요
 python scripts/run_confirmation.py   # 확인 실험 판정: 기록 파일이 생기기 전에는 실험할 점만 출력
 python scripts/run_confirmation_oc.py  # 확인 실험 기준의 작동 특성 모의 실험 (약 3분)
+python scripts/run_paper_compare.py    # 원 논문 Table 8 재현 배치로 본 외부 점검 (사후)
 pytest && ruff check . && mypy
 ```
 

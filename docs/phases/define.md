@@ -34,7 +34,7 @@
 
 ## 4. 무게 목표값
 
-- **5.645 g**를 쓴다. 자매 레코드(Zenodo 23684263) 설명에 "the manuscript defines the target weight, 5.645 g, from mean weights of experimentally manufactured configurations producing defect-free parts"라고 적혀 있다. 원 논문(Int J Adv Manuf Technol 2026, doi 10.1007/s00170-026-19387-6) 본문은 읽지 못했다
+- **5.645 g**를 쓴다. 자매 레코드(Zenodo 23684263) 설명에 "the manuscript defines the target weight, 5.645 g, from mean weights of experimentally manufactured configurations producing defect-free parts"라고 적혀 있다. 원 논문(Int J Adv Manuf Technol 2026, doi 10.1007/s00170-026-19387-6) 3.3절도 같은 근거를 적었다: 예비 사출에서 전문가 검사로 불량이 없다고 본 부품의 평균 무게다(판정 뒤 확인, paper-comparison.md)
 - 무게 기록 1개는 **샷 1회분**(지름 55 mm 원판 2개 + 러너·스프루)이다(자매 레코드 23684263 설명). 두 캐비티가 한 무게에 함께 들어 있다
 - CAD 대조(사후, `scripts/run_cad.py`, 그림 `cad_target_weight.png`): `Parts_geometry.step`의 원판 2개 + 공급계 부피는 5.713 cm³(겹친 조각 제외)다. PP 579S 밀도 0.905 g/cm³(유통사 표기, 공식 데이터시트는 확인 못 함)를 곱하면 **5.17 g**(밀도 0.900~0.910이면 5.14~5.20 g)로, 목표보다 0.47 g 가볍다
   - G 배치 샷 무게 중앙값은 보압 5 bar에서 5.34 g(CAD 값 +0.17 g), 20 bar에서 5.76 g(+0.58 g), 35 bar에서 5.79 g(+0.62 g)다. 목표는 CAD 값의 1.09배다. 밀도 범위(±0.6%)로는 이 차이를 설명할 수 없다
