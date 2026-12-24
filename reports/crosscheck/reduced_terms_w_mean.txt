@@ -1,0 +1,13 @@
+Tinj
+tinj
+Pinj
+Ph
+Tinj^2
+tinj^2
+Pinj^2
+Ph^2
+Tinj:tinj
+Tinj:Ph
+tinj:Pinj
+tinj:Ph
+Pinj:Ph

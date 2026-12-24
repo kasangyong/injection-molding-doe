@@ -12,7 +12,7 @@ from doe import config
 
 D2 = 1.128  # moving range of 2, unbiasing constant
 D4 = 3.267  # upper limit factor of the MR chart, n = 2
-PROVISIONAL_SIGMA = 0.033  # g, between-batch SD at fixed settings (pure error, analyze.md section 6)
+PROVISIONAL_SIGMA = 0.033  # g, SD of batch means at fixed settings (pure error, analyze.md section 6)
 MIN_POINTS = 25  # batches needed before limits are computed from the data (control.md section 4)
 ADJ_THRESHOLD = 0.04  # g, startup adjustment trigger on the 3-batch mean (control.md section 2)
 PH_SLOPE = 0.022  # g/bar, steeper of the two model slopes at the start point (RSM)

@@ -11,10 +11,12 @@
 - **검증:** 주 판정 5개 중 4개 통과. 95% 예측 구간 포함률은 0.910으로 근소하게 실패. 사후 진단(같은 데이터)으로는 구간 폭보다 0.07 g 치우침이 주된 원인으로 보인다(판정은 실패 그대로)
 - **핵심 발견:** 검증 배치가 예측보다 평균 0.07 g 무거웠다(회차 이동인지 보간 편향인지는 구분 불가). 운전 창은 성형 가능성은 맞혔지만 무게 ±0.05 g 공차는 맞히지 못했다
 - **무게 정의와 CAD:** 무게 1개는 샷 1회(원판 2개 + 러너·스프루)다. CAD 부피 × PP 밀도는 5.17 g로 목표 5.645 g보다 가볍다. CAD 공급계가 일부만 들어 있는 것으로 보여(가설) 목표를 CAD로 독립 확인하지는 못했다
-- **공정능력:** 같은 조건 배치 간 SD 0.033 g. ±0.05 g 공차(가정)에서 배치 평균 기준 Cpk 최대 0.50. 인자 최적화만으로는 1.33에 도달하기 어렵다
+- **공정능력:** 같은 조건 배치 평균 SD 0.033 g. ±0.05 g 공차(가정)에서 배치 평균 기준 Cpk 최대 0.50. 산포를 나눠 보면 배치 안 흔들림을 0으로 만들어도 배치 간 SD 0.028 g만으로 샷 기준 상한이 0.59라, 인자 최적화만으로는 1.33에 닿지 않는다(배치 간 SD가 조건과 무관하다는 가정 아래)
+- **계산 확인:** 같은 입력 표로 R에서 모형 적합부터 다시 계산해 ANOVA·RSM 숫자 459개가 상대 차이 3×10⁻¹⁰ 이하로 일치했다. 데이터 준비, 최적화, 예측 구간은 대상이 아니다(Minitab 대조는 아직)
+- **다음 단계:** 시작 보정이 작동하는지, 같은 치우침이 다시 나오는지 보는 확인 실험을 사전 등록했다
 - **권장:** 시작 조건(Tinj 185 °C, tinj 0.625 s, Pinj 35 bar, Ph 10 bar, Bp 30 bar, th 4 s)에서 무게를 재고 보압으로 재조정하는 절차
 
-전체 내용: [docs/final-report.md](docs/final-report.md) · 한 장 요약: [docs/a3-report.md](docs/a3-report.md)
+전체 내용: [docs/final-report.md](docs/final-report.md) · 흐름 요약: [docs/project-summary.md](docs/project-summary.md) · 한 장 요약: [docs/a3-report.md](docs/a3-report.md) · 용어: [docs/study-notes.md](docs/study-notes.md)
 
 ## 그림으로 보기
 
@@ -29,6 +31,8 @@
 
 | 문서 | 내용 |
 |---|---|
+| [docs/project-summary.md](docs/project-summary.md) | 결과 요약: 방법, 진행, 해석, 결론의 강도 |
+| [docs/study-notes.md](docs/study-notes.md) | 공부 노트: 나온 개념 22개 |
 | [docs/a3-report.md](docs/a3-report.md) | A3 과제 완료 보고 (한 장) |
 | [docs/design/2026-12-23-plan.md](docs/design/2026-12-23-plan.md) | 분석 계획과 변경 기록 |
 | [docs/phases/define.md](docs/phases/define.md) | 차터, SIPOC, CTQ |
@@ -36,9 +40,10 @@
 | [docs/phases/analyze.md](docs/phases/analyze.md) | ANOVA, 반응표면, 로지스틱, 적합 결여 |
 | [docs/phases/improve.md](docs/phases/improve.md) | 최적화, 운전 창, 판정 기준 |
 | [docs/phases/validate.md](docs/phases/validate.md) | 판정 결과와 사후 탐색 |
-| [docs/phases/control.md](docs/phases/control.md) | 관리 계획, 다음 실험 |
-| [docs/appendix-minitab.md](docs/appendix-minitab.md) | Minitab 대조 절차 |
-| [docs/figures.md](docs/figures.md) | 그림 모음(대표 15장, 같은 형식 5장은 파일명 안내)과 그래프 읽는 법 |
+| [docs/phases/control.md](docs/phases/control.md) | 관리 계획, 공차 민감도, 산포 분해, 다음 실험 |
+| [docs/phases/confirmation-protocol.md](docs/phases/confirmation-protocol.md) | 확인 실험 사전 등록 |
+| [docs/appendix-minitab.md](docs/appendix-minitab.md) | Minitab 대조 절차, R 교차 검증 결과 |
+| [docs/figures.md](docs/figures.md) | 그림 모음(대표 18장, 같은 형식 5장은 파일명 안내)과 그래프 읽는 법 |
 
 ## 대시보드
 
@@ -82,20 +87,24 @@ python scripts/run_lack_of_fit.py
 python scripts/run_control.py
 python scripts/run_minitab.py
 python scripts/run_cad.py            # CAD 대조: pip install -e ".[cad]" 필요, STEP 파일은 자동으로 받음
+python scripts/run_dispersion.py     # 산포 분해
+python scripts/run_crosscheck.py     # R 교차 검증: R과 car 패키지 필요
+python scripts/run_confirmation.py   # 확인 실험 판정: 기록 파일이 생기기 전에는 실험할 점만 출력
+python scripts/run_confirmation_oc.py  # 확인 실험 기준의 작동 특성 모의 실험 (약 3분)
 pytest && ruff check . && mypy
 ```
 
 - `scripts/run_validate.py`는 이미 한 번 실행됐다. 결과는 `reports/validation_result.json`에 있고, 스크립트는 다시 실행되지 않게 막혀 있다(`--dry-run`은 분석 배치로만 돈다). 새로 받은 저장소에서는 `reports/validation_unlock`이 없으므로 검증 배치가 잠긴 상태로 시작한다
-- 사후 탐색: `python scripts/run_validate_explore.py`, `python scripts/run_v3_posthoc.py`, `python scripts/run_validate_figures.py` (검증 결과 파일 필요, 판정은 바꾸지 않음)
+- 사후 탐색: `python scripts/run_validate_explore.py`, `python scripts/run_v3_posthoc.py`, `python scripts/run_validate_figures.py`, `python scripts/run_tolerance.py` (검증 결과 파일 필요, 판정은 바꾸지 않음)
 - CI(GitHub Actions)가 push마다 원자료를 받아 md5를 확인한 뒤 ruff, mypy, pytest(대시보드 화면 실행 포함)를 돌린다
 
 ## 구조
 
 ```
-src/doe/        config, io(검증 잠금 로더), design, models, fit, optimize, spc, plotting
+src/doe/        config, io(검증 잠금 로더), design, models, fit, optimize, spc, confirm, plotting
 app/            Streamlit 대시보드
 scripts/        단계별 실행 스크립트
-tests/          로더 잠금, 설계 구조, 모형, NIST 2³ 대조
+tests/          로더 잠금, 설계 구조, 모형, NIST 2³ 대조, 관리 규칙, 확인 실험 판정, 대시보드
 docs/           계획, 단계별 문서, 최종 보고서
 reports/        그림, 표, 검증 결과
 ```

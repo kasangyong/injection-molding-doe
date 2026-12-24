@@ -1,0 +1,54 @@
+{
+  "label": "추가 분석. 분석 배치(1~768)만 쓴다. 공차 ±0.05 g는 가정. 배치 간 SD가 조건과 무관하다고 가정(132셀 합동, 검정 안 함)",
+  "ln_s_bias_factor_exp_mean_ln_s_over_sigma": 0.8735574141394096,
+  "note_s_within_pred": "ln(s) 모형 예측을 LN_BIAS로 나눠 sigma로 되돌린 값. 최적화 코드의 s_pred는 보정 전 값",
+  "shots_per_batch_mean": 4.990253411306043,
+  "cells": 132,
+  "df_pure_error": 381,
+  "sd_g": {
+    "within_batch_shot_to_shot": 0.037846950568261636,
+    "between_batch_fixed_settings": 0.028366638241750466,
+    "batch_mean_fixed_settings": 0.0330409446989137,
+    "one_shot_fixed_settings": 0.0472975457339467
+  },
+  "share_of_one_shot_variance": {
+    "between_batch": 0.3596984188179702,
+    "within_batch": 0.6403015811820298
+  },
+  "ln_s_model": {
+    "kept_terms": [
+      "Tinj",
+      "tinj",
+      "Pinj",
+      "Ph",
+      "th",
+      "tinj^2",
+      "Tinj:Ph",
+      "tinj:Pinj",
+      "tinj:Ph",
+      "Pinj:th"
+    ],
+    "R2_reduced": 0.1482893256829113
+  },
+  "s_within_pred": {
+    "grid_min": 0.01115237053435888,
+    "grid_median": 0.03399385714055233,
+    "grid_max": 0.06405785349413991,
+    "window_min": 0.019755850053549528,
+    "window_median": 0.03019331831551148,
+    "start_point": 0.025865514768616576
+  },
+  "cpk_ceiling_mean_on_target": {
+    "batch_mean_basis": 0.5044246409581208,
+    "one_shot_basis_pooled_within": 0.3523791014531344,
+    "one_shot_basis_start_point": 0.4341557239135792,
+    "one_shot_basis_best_window_point": 0.482138826212731,
+    "one_shot_if_within_were_zero": 0.5875446545560836
+  },
+  "sd_needed_for_cpk_1_33_g": 0.012531328320802004,
+  "reduction_factor_needed_one_shot_start_point": 3.0634169417624517,
+  "tolerance_for_cpk_1_33_g": {
+    "batch_mean_basis": 0.13183336934866569,
+    "one_shot_basis_start_point": 0.1531708470881226
+  }
+}

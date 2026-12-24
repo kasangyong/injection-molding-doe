@@ -240,7 +240,7 @@ def page_overview() -> None:
     passed = sum(val[k]["verdict"] == "통과" for k, *_ in VERDICTS)
     sd_pe = lof["w_mean"]["sd_pure_error"]
     banner("warn", f"성형 가능성 목표 달성 · 무게 공차 목표 미달 (검증 주 판정 {passed}/5 통과)",
-           f"운전 창 안에서 불량 라벨 0건. 무게는 예측보다 평균 {bias():+.3f} g 무거웠고, 같은 조건 배치 간 SD가 "
+           f"운전 창 안에서 불량 라벨 0건. 무게는 예측보다 평균 {bias():+.3f} g 무거웠고, 같은 조건 배치 평균 SD가 "
            f"{sd_pe:.3f} g라 ±0.05 g 공차에서 Cpk는 최대 {D / (3 * sd_pe):.2f}입니다.")  # fmt: skip
 
     left, right = st.columns([3, 2], gap="large")
@@ -644,7 +644,7 @@ def page_startup() -> None:
 
     r = st.columns(3)
     r[0].metric("3배치 평균", f"{adj.mean:.3f} g", f"목표 대비 {adj.d:+.3f} g", delta_color="off", delta_arrow="off")
-    r[1].metric("평균의 잡음 SD", f"{adj.noise_sd:.3f} g", help="같은 조건 배치 간 SD 0.033 g / √3")
+    r[1].metric("평균의 잡음 SD", f"{adj.noise_sd:.3f} g", help="같은 조건 배치 평균 SD 0.033 g / √3")
     r[2].metric("조정 기준", f"± {spc.ADJ_THRESHOLD} g", "3배치 평균과 목표의 차이", delta_color="off", delta_arrow="off")
     if adj.adjust and adj.clipped:
         banner("bad", f"보압만으로는 보정 불가 (제안 {adj.ph_new:.1f} bar)",

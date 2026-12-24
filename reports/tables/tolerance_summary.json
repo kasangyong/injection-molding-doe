@@ -1,0 +1,58 @@
+{
+  "label": "추가 분석. 공차는 가정이다. 검증 배치 열은 사후 분석이며 판정을 바꾸지 않는다",
+  "sigma_batch_mean_fixed_settings_g": 0.033,
+  "tolerance_for_cpk_1_33_if_centred_g": 0.13167,
+  "start_point_predicted_weight_g": 5.64421862648105,
+  "rows": [
+    {
+      "tolerance_g": 0.03,
+      "window_share_of_grid": 0.029667495302452062,
+      "cpk_at_start_point": 0.2951376412227281,
+      "cpk_ceiling_centred": 0.303030303030303,
+      "val_in_window_n": 10,
+      "val_in_window_conforming_n": 0,
+      "val_in_window_conforming_share": 0.0,
+      "val_all_G_within_tol_share": 0.05084745762711865
+    },
+    {
+      "tolerance_g": 0.05,
+      "window_share_of_grid": 0.04915794264906691,
+      "cpk_at_start_point": 0.49715784324293016,
+      "cpk_ceiling_centred": 0.5050505050505051,
+      "val_in_window_n": 17,
+      "val_in_window_conforming_n": 2,
+      "val_in_window_conforming_share": 0.11764705882352941,
+      "val_all_G_within_tol_share": 0.0847457627118644
+    },
+    {
+      "tolerance_g": 0.08,
+      "window_share_of_grid": 0.07712926329221277,
+      "cpk_at_start_point": 0.8001881462732332,
+      "cpk_ceiling_centred": 0.8080808080808081,
+      "val_in_window_n": 24,
+      "val_in_window_conforming_n": 11,
+      "val_in_window_conforming_share": 0.4583333333333333,
+      "val_all_G_within_tol_share": 0.1694915254237288
+    },
+    {
+      "tolerance_g": 0.1,
+      "window_share_of_grid": 0.09511416111325079,
+      "cpk_at_start_point": 1.0022083482934352,
+      "cpk_ceiling_centred": 1.0101010101010102,
+      "val_in_window_n": 30,
+      "val_in_window_conforming_n": 17,
+      "val_in_window_conforming_share": 0.5666666666666667,
+      "val_all_G_within_tol_share": 0.20903954802259886
+    },
+    {
+      "tolerance_g": 0.132,
+      "window_share_of_grid": 0.1217977895265105,
+      "cpk_at_start_point": 1.3254406715257585,
+      "cpk_ceiling_centred": 1.3333333333333333,
+      "val_in_window_n": 33,
+      "val_in_window_conforming_n": 21,
+      "val_in_window_conforming_share": 0.6363636363636364,
+      "val_all_G_within_tol_share": 0.2655367231638418
+    }
+  ]
+}
