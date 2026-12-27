@@ -21,7 +21,7 @@ CRIT = config.ROOT / "docs" / "phases" / "confirmation_criteria.json"
 RUNS = config.ROOT / "data" / "confirmation" / "confirmation_runs.csv"
 RESULT = config.ROOT / "reports" / "confirmation_result.json"
 # SHA-256 of the registered criteria file, line endings normalised to \n
-CRIT_SHA256 = "84f6633a2f84b1e60790218ca8ecce5f4835fef7f311904c01d1818888499cab"
+CRIT_SHA256 = "cad56f0c4336b00fa25707547ee43972dccd86f43efcc85ac2b01a58bd343a69"
 
 
 def text_sha256(path: str) -> str:

@@ -3,8 +3,9 @@
 Each simulated day follows the protocol: a day-to-day level shift (SD tau), three startup batches at the start
 point, the control.md 2 correction repeated up to three times (|d| > 0.04 g -> move Ph by d / 0.022 bar and run
 another round; after the third correction scoring starts as it stands), the day stopped if Ph would leave 5-35 bar, then 5 scored batches at the start point and 5 at the reference point in random
-order. The frozen model is replaced by one that is on target at Ph 10 with the RSM slope 0.022 g/bar; the true
-slope can differ (ratio) and the start point can carry an interpolation bias.
+order. The frozen model is replaced by one that is on target at the registered start Ph with the RSM slope 0.022 g/bar;
+the true slope can differ (ratio) and the true start weight can sit off target (bias; positive = heavier). A constant
+offset between the real frozen model and the truth is absorbed by the day shift in C2, so it does not change C1/C2.
 Writes reports/tables/confirmation_oc.csv.
 """
 
@@ -70,7 +71,9 @@ for days in (3, 5):
             scenarios.append({"days": days, "tau": tau, "sd": 0.033, "ratio": ratio, "bias": 0.0})
 scenarios += [
     {"days": 5, "tau": 0.0, "sd": 0.066, "ratio": 1.0, "bias": 0.0},
+    {"days": 5, "tau": 0.03, "sd": 0.033, "ratio": 1.0, "bias": 0.03},
     {"days": 5, "tau": 0.03, "sd": 0.033, "ratio": 1.0, "bias": 0.07},
+    {"days": 5, "tau": 0.03, "sd": 0.033, "ratio": 1.0, "bias": -0.07},
     {"days": 5, "tau": 0.03, "sd": 0.033, "ratio": 1.0, "bias": 0.12},
 ]
 rows = []
