@@ -187,9 +187,9 @@ pg_grid = pp["p_G"].to_numpy()
 red = ("빨강 = P(G) 0.9" if pg_grid.min() < 0.9 < pg_grid.max()
        else f"P(G)는 이 단면 전체가 0.9 {'이상' if pg_grid.min() >= 0.9 else '미만'}(경계선 없음)")
 plotting.headline(fig, f"겹친 등고선도: {fx} × {fy}",
-                  f"초록 = 운전 창, 파랑 = 무게 목표(실선) ± 0.05 g(점선), {red}, 주황 = 산포 상한, 회색 = 에너지. "
+                  f"초록 = 공정 창, 파랑 = 무게 목표(실선) ± 0.05 g(점선), {red}, 주황 = 산포 상한, 회색 = 에너지. "
                   f"★ 최적점. 고정: {others}",
-                  "운전 창은 무게 목표선을 따라 난 좁은 띠다")  # fmt: skip
+                  "공정 창은 무게 목표선을 따라 난 좁은 띠다")  # fmt: skip
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "improve_overlaid_contour.png")
 out["contour_axes"] = [fx, fy]

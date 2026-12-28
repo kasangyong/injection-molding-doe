@@ -209,16 +209,16 @@ VERDICTS = [
     ("V1", "무게 예측 오차", lambda v: f"RMSE {v['rmse']:.3f} g", lambda v: f"≤ {v['threshold']:.3f} g"),
     ("V2", "성형 가능성 판별", lambda v: f"AUC {v['auc']:.3f}", lambda v: f"≥ {v['threshold']:.2f}"),
     ("V3", "95% 예측 구간 포함률", lambda v: f"{v['coverage']:.3f}", lambda v: f"{v['band'][0]:.3f} ~ {v['band'][1]:.3f}"),
-    ("V4", "운전 창 안 G 비율", lambda v: f"안 {v['G_rate_inside']:.0%} · 밖 {v['G_rate_outside']:.0%}",
+    ("V4", "공정 창 안 G 비율", lambda v: f"안 {v['G_rate_inside']:.0%} · 밖 {v['G_rate_outside']:.0%}",
      lambda v: "안 > 밖 (유의)"),
     ("V5", "에너지 예측 오차", lambda v: f"RMSE {v['rmse']:.1f} Wh", lambda v: f"≤ {v['threshold']:.1f} Wh"),
 ]  # fmt: skip
 SECONDARY = [
     ("V1g", "무게 예측 오차 (GP)", lambda v: f"RMSE {v['rmse']:.3f} g", lambda v: f"≤ {v['threshold']:.3f} g"),
     ("V3b", "90% 예측 구간 포함률", lambda v: f"{v['coverage']:.3f}", lambda v: f"{v['band'][0]:.3f} ~ {v['band'][1]:.3f}"),
-    ("V4g", "운전 창 안 G 비율 (GP 창)", lambda v: f"안 {v['G_rate_inside']:.0%} · 밖 {v['G_rate_outside']:.0%}",
+    ("V4g", "공정 창 안 G 비율 (GP 창)", lambda v: f"안 {v['G_rate_inside']:.0%} · 밖 {v['G_rate_outside']:.0%}",
      lambda v: "안 > 밖 (유의)"),
-    ("V7", "운전 창 안 무게 공차 적합", lambda v: f"안 {v['in_spec_inside']:.0%} · 밖 {v['in_spec_outside']:.0%}",
+    ("V7", "공정 창 안 무게 공차 적합", lambda v: f"안 {v['in_spec_inside']:.0%} · 밖 {v['in_spec_outside']:.0%}",
      lambda v: "안 > 밖 (유의)"),
 ]  # fmt: skip
 
@@ -240,7 +240,7 @@ def page_overview() -> None:
     passed = sum(val[k]["verdict"] == "통과" for k, *_ in VERDICTS)
     sd_pe = lof["w_mean"]["sd_pure_error"]
     banner("warn", f"성형 가능성 목표 달성 · 무게 공차 목표 미달 (검증 주 판정 {passed}/5 통과)",
-           f"운전 창 안에서 불량 라벨 0건. 무게는 예측보다 평균 {bias():+.3f} g 무거웠고, 같은 조건 배치 평균 SD가 "
+           f"공정 창 안에서 불량 라벨 0건. 무게는 예측보다 평균 {bias():+.3f} g 무거웠고, 같은 조건 배치 평균 SD가 "
            f"{sd_pe:.3f} g라 ±0.05 g 공차에서 Cpk는 최대 {D / (3 * sd_pe):.2f}입니다.")  # fmt: skip
 
     left, right = st.columns([3, 2], gap="large")
@@ -260,7 +260,7 @@ def page_overview() -> None:
     cols = st.columns(3)
     roles = [
         ("관리자", "결과를 보고받을 때", ["개요", "검증 결과", "요인 효과"]),
-        ("엔지니어", "조건을 바꾸기 전에", ["조건 시뮬레이터", "운전 창 지도"]),
+        ("엔지니어", "조건을 바꾸기 전에", ["조건 시뮬레이터", "공정 창"]),
         ("작업자", "생산 시작과 생산 중", ["시작 보정 계산기", "I-MR 관리도"]),
     ]
     for col, (who, when, pages) in zip(cols, roles, strict=True):
@@ -368,16 +368,16 @@ def page_simulator() -> None:
     if pg < 0.5:
         banner("bad", "성형 위험 조건", f"P(G) {pg:.2f}. 사출 압력과 온도를 먼저 올리세요.")
     elif not inside:
-        banner("warn", "운전 창 밖", " · ".join(reasons))
+        banner("warn", "공정 창 밖", " · ".join(reasons))
     else:
-        banner("info", "운전 창 안 · 성형 가능성은 검증됨, 무게는 미검증",
+        banner("info", "공정 창 안 · 성형 가능성은 검증됨, 무게는 미검증",
                f"P(G) {pg:.2f} · 예측 무게 {w:.3f} g · 공차 안 확률 {pconf:.2f}. 실제 무게는 시작 보정으로 맞춥니다.")  # fmt: skip
 
     c = st.columns(4)
     c[0].metric("성형 가능성 P(G)", f"{pg:.3f}", status, delta_color="off", delta_arrow="off")
     c[1].metric("예측 무게 (RSM)", f"{w:.3f} g", f"목표 대비 {w - T:+.3f} g", delta_color="off", delta_arrow="off")
     c[2].metric("예측 무게 (GP, 보조)", f"{wg:.3f} g", f"목표 대비 {wg - T:+.3f} g", delta_color="off", delta_arrow="off")
-    c[3].metric("운전 창", "안" if inside else "밖", f"공차 안 확률 {pconf:.2f}", delta_color="off", delta_arrow="off",
+    c[3].metric("공정 창", "안" if inside else "밖", f"공차 안 확률 {pconf:.2f}", delta_color="off", delta_arrow="off",
                 help="창 조건: P(G) ≥ 0.9, |예측 무게 − 목표| ≤ 0.05 g, 예측 배치 안 SD ≤ 분석 G 배치 중앙값. "
                 + window_check())  # fmt: skip
     c = st.columns(4)
@@ -390,7 +390,7 @@ def page_simulator() -> None:
         st.info(f"무게 예측에 검증 치우침 +{shift:.3f} g를 더해서 보여 주고 있습니다.")
     else:
         st.caption(
-            f"주의: 검증 배치는 이 모형 예측보다 평균 +{bias():.3f} g 무거웠습니다. 운전 창은 성형 가능성은 맞혔지만 "
+            f"주의: 검증 배치는 이 모형 예측보다 평균 +{bias():.3f} g 무거웠습니다. 공정 창은 성형 가능성은 맞혔지만 "
             "무게 공차는 맞히지 못했습니다. 실제 무게는 시작 보정 계산기로 맞추세요."
         )
 
@@ -398,7 +398,7 @@ def page_simulator() -> None:
 
 
 def page_window() -> None:
-    st.title("운전 창 지도")
+    st.title("공정 창 (겹친 등고선도)")
     cond, shift = condition_sidebar()
     _, fitted = require_models()
     c = st.columns(3)
@@ -407,7 +407,7 @@ def page_window() -> None:
     fy = c[1].selectbox("세로축", others, index=others.index("Tinj"), format_func=label)
     model = c[2].radio("무게 모형", ["RSM", "GP (보조)"], horizontal=True)
     view = st.radio("보기", ["겹친 등고선도", "무게 색 지도"], horizontal=True,
-                    help="겹친 등고선도는 Minitab 형식(흰 영역 = 운전 창). 무게 색 지도는 목표 대비 무게를 색으로 보여 줍니다.")  # fmt: skip
+                    help="겹친 등고선도는 Minitab 형식(흰 영역 = 공정 창). 무게 색 지도는 목표 대비 무게를 색으로 보여 줍니다.")  # fmt: skip
 
     n = 101
     xs = np.linspace(*config.RANGES[fx], n)
@@ -425,7 +425,7 @@ def page_window() -> None:
 
     sd = pred["s_pred"].to_numpy().reshape(n, n)
     tip = (f"{fx} %{{x:.3g}}<br>{fy} %{{y:.3g}}<br>무게 %{{customdata[0]:.3f}} g"
-           "<br>P(G) %{customdata[1]:.2f}<br>운전 창 %{customdata[2]}<extra></extra>")  # fmt: skip
+           "<br>P(G) %{customdata[1]:.2f}<br>공정 창 %{customdata[2]}<extra></extra>")  # fmt: skip
 
     def line(z: np.ndarray, level: float, name: str, color: str, dash: str, legend: bool) -> go.Contour:
         return go.Contour(x=xs, y=ys, z=z, contours={"start": level, "end": level, "size": 1, "coloring": "none"},
@@ -461,22 +461,22 @@ def page_window() -> None:
     fig.update_xaxes(title_text=label(fx))
     fig.update_yaxes(title_text=label(fy))
     name = "겹친 등고선도" if view == "겹친 등고선도" else "무게 색 지도"
-    chart_head(f"{name}: {fx} × {fy}", f"이 단면에서 운전 창 안에 드는 조건은 {win.mean():.0%}입니다")
+    chart_head(f"{name}: {fx} × {fy}", f"이 단면에서 공정 창 안에 드는 조건은 {win.mean():.0%}입니다")
     st.plotly_chart(fig, width="stretch")
     if view == "겹친 등고선도":
         how_to_read(
             "- Minitab 겹친 등고선도와 같은 형식입니다. 두 인자만 움직이고, 나머지 인자는 왼쪽 설정값에 고정한 예측입니다.\n"
-            "- **흰 영역이 운전 창**입니다. 세 조건(P(G) ≥ 0.9, 예측 무게가 공차 안, 예측 배치 안 SD ≤ 상한)을 모두 만족하는 곳이고, 회색은 하나라도 어긋나는 곳입니다.\n"
+            "- **흰 영역이 공정 창**입니다. 세 조건(P(G) ≥ 0.9, 예측 무게가 공차 안, 예측 배치 안 SD ≤ 상한)을 모두 만족하는 곳이고, 회색은 하나라도 어긋나는 곳입니다.\n"
             "- 선은 각 조건의 경계입니다. 파란 실선 두 개 사이가 무게 공차 안, 주황 파선은 P(G) = 0.9, 회색 점선은 배치 안 SD 상한입니다.\n"
             "- 어떤 선이 보이지 않으면 이 단면 전체가 그 경계의 한쪽에 있다는 뜻입니다.\n"
-            "- × 표시가 현재 설정입니다. 칸에 마우스를 올리면 예측 무게, P(G), 운전 창 여부가 나옵니다."
+            "- × 표시가 현재 설정입니다. 칸에 마우스를 올리면 예측 무게, P(G), 공정 창 여부가 나옵니다."
         )
     else:
         how_to_read(
             "- 두 인자만 움직이고, 나머지 인자는 왼쪽 설정값에 고정한 예측 지도입니다.\n"
             "- 색은 목표 대비 예측 무게입니다. 회색에 가까울수록 목표에 가깝고, 파랑·빨강으로 갈수록 가볍거나 무겁습니다.\n"
             "- 실선 두 개 사이가 무게 공차(목표 ±0.05 g) 안입니다. 파선은 P(G) = 0.9 경계입니다.\n"
-            "- 배치 안 SD 경계는 이 지도에 그리지 않았습니다. 운전 창 전체는 ‘겹친 등고선도’ 보기에서 확인하세요.\n"
+            "- 배치 안 SD 경계는 이 지도에 그리지 않았습니다. 공정 창 전체는 ‘겹친 등고선도’ 보기에서 확인하세요.\n"
             "- × 표시가 현재 설정입니다."
         )
     banner("info", "무게 경계선은 참고용", f"{window_check()}. 경계선은 성형 가능성 판단에는 믿을 만하지만, 무게는 시작 보정 계산기로 맞추세요.")
@@ -598,7 +598,7 @@ def page_validation() -> None:
     pr = table("validate_predictions.csv")
     g = pr[pr["is_G"] == 1]
     fig = go.Figure()
-    for inside, name, color in [(False, "운전 창 밖", BLUE), (True, "운전 창 안", ORANGE)]:
+    for inside, name, color in [(False, "공정 창 밖", BLUE), (True, "공정 창 안", ORANGE)]:
         part = g[g["window"] == inside]
         fig.add_trace(go.Scatter(
             x=part["w_mu"], y=part["w_mean"], mode="markers", name=f"{name} ({len(part)})",
@@ -614,13 +614,13 @@ def page_validation() -> None:
     fig.update_yaxes(title_text="실제 배치 평균 무게 (g)")
     chart_head("예측 대 실제 무게 산점도: 검증 G 배치",
                f"실제가 예측보다 평균 {val['supp_weight_bias_rsm']:+.3f} g 무거웠습니다. "
-               f"운전 창 안 {val['V6']['n_inside']}배치 중 공차 안은 {val['V6']['n_G_and_in_spec']}배치입니다")  # fmt: skip
+               f"공정 창 안 {val['V6']['n_inside']}배치 중 공차 안은 {val['V6']['n_G_and_in_spec']}배치입니다")  # fmt: skip
     st.plotly_chart(fig, width="stretch")
     how_to_read(
         "- 점 하나가 처음 보는 검증 배치 하나입니다. 가로축은 모형 예측, 세로축은 실측입니다.\n"
         "- 점선(예측 = 실제) 위에 있으면 예측이 맞은 것입니다. 점들이 점선을 따라 올라가면 조건의 순위는 맞힌다는 뜻입니다.\n"
         "- 점들이 점선보다 한쪽으로 몰려 있으면 예측이 체계적으로 치우친 것입니다. 이런 치우침에는 시작 보정(첫 3배치 평균으로 보압 조정)을 권고하지만, 효과는 아직 확인 실험으로 검증하지 않았습니다.\n"
-        "- 회색 띠는 공차(목표 ±0.05 g)이고, 주황 점이 사전 등록한 운전 창 안의 배치입니다."
+        "- 회색 띠는 공차(목표 ±0.05 g)이고, 주황 점이 사전 등록한 공정 창 안의 배치입니다."
     )
 
 
@@ -917,7 +917,7 @@ def main() -> None:
         ],
         "엔지니어 · 조건 검토": [
             st.Page(page_simulator, title="조건 시뮬레이터", icon="🎛️", url_path="simulator"),
-            st.Page(page_window, title="운전 창 지도", icon="🗺️", url_path="window"),
+            st.Page(page_window, title="공정 창", icon="🗺️", url_path="window"),
         ],
         "작업자 · 현장 운영": [
             st.Page(page_startup, title="시작 보정 계산기", icon="🔧", url_path="startup"),

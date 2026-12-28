@@ -49,8 +49,8 @@ ax.set_xlabel("사출 온도 Tinj (°C)")
 ax.set_ylabel("사출 압력 Pinj (bar)")
 ax.legend(title="실제 라벨", loc="upper left", bbox_to_anchor=(1.01, 1.0))
 v4 = res["V4"]
-plotting.headline(fig, "검증 배치 산점도: 운전 창과 실제 라벨",
-                  "232배치. 테두리 있는 큰 점 = 사전 등록한 운전 창 안. 색 = 실제 라벨",
+plotting.headline(fig, "검증 배치 산점도: 공정 창과 실제 라벨",
+                  "232배치. 테두리 있는 큰 점 = 사전 등록한 공정 창 안. 색 = 실제 라벨",
                   f"창 안 G 비율 {v4['G_rate_inside']:.0%}({v4['n_inside']}배치) 대 창 밖 {v4['G_rate_outside']:.0%}")  # fmt: skip
 plotting.source(fig)
 plotting.save(fig, config.FIGURES / "validate_window.png")

@@ -87,7 +87,7 @@ for xi, v in zip(x, tab["window_share_of_grid"] * 100, strict=True):
     first = xi == x[0]  # left of the first point sits on the y tick labels
     ax.annotate(f"{v:.1f}%", (xi, v), xytext=(8, -2) if first else (-6, 7), textcoords="offset points",
                 ha="left" if first else "right", va="center" if first else "baseline", fontsize=8.5)
-ax.set_title("운전 창 넓이 (격자 중 비율)", fontsize=10.5, loc="left")
+ax.set_title("공정 창 넓이 (격자 중 비율)", fontsize=10.5, loc="left")
 ax.set_ylim(0, 14)
 ax.set_ylabel("%")
 mark_registered(ax)
